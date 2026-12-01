@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, ChevronRight } from "lucide-react";
 import { CookieConsent } from "@/components/CookieConsent";
+import { ParallaxImage } from "@/components/public/ParallaxImage";
 import { PublicFooter } from "@/components/public/PublicFooter";
 import { PublicHeader } from "@/components/public/PublicHeader";
 import {
@@ -7,11 +8,13 @@ import {
   getPublicModulePath,
   type PublicModule,
 } from "@/lib/publicModules";
+import { getPublicModuleVisual } from "@/lib/publicVisuals";
 
 export function PublicModuleDetail({ module }: { module: PublicModule }) {
   const relatedModules = module.related
     .map((slug) => PUBLIC_MODULES_BY_SLUG[slug])
     .filter((related): related is PublicModule => Boolean(related));
+  const visual = getPublicModuleVisual(module.slug);
 
   return (
     <div className="public-site min-h-screen bg-white text-slate-900">
@@ -45,27 +48,44 @@ export function PublicModuleDetail({ module }: { module: PublicModule }) {
               </span>
             </nav>
 
-            <div className="mt-8 max-w-4xl">
-              <h1 className="public-h1 max-w-4xl text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-                {module.title}
-              </h1>
-              <p className="public-lead mt-6 max-w-3xl text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">
-                {module.lead}
-              </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <a
-                  href="/#contacto"
-                  className="public-primary-button inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
-                >
-                  Solicitar una demo <ArrowRight size={16} aria-hidden="true" />
-                </a>
-                <a
-                  href="/modulos"
-                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/20 px-5 py-3 text-sm font-semibold text-white/85 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
-                >
-                  Ver todos los módulos
-                </a>
+            <div className="mt-8 grid items-center gap-10 lg:grid-cols-[1fr_0.72fr] lg:gap-16">
+              <div className="max-w-4xl">
+                <h1 className="public-h1 max-w-4xl text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+                  {module.title}
+                </h1>
+                <p className="public-lead mt-6 max-w-3xl text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">
+                  {module.lead}
+                </p>
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                  <a
+                    href="/#contacto"
+                    className="public-primary-button inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                  >
+                    Solicitar una demo <ArrowRight size={16} aria-hidden="true" />
+                  </a>
+                  <a
+                    href="/modulos"
+                    className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/20 px-5 py-3 text-sm font-semibold text-white/85 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                  >
+                    Ver todos los módulos
+                  </a>
+                </div>
               </div>
+              <figure className="overflow-hidden rounded-2xl border border-white/15 bg-white/5 shadow-2xl shadow-slate-950/40">
+                <ParallaxImage
+                  src={visual.src}
+                  alt={visual.alt}
+                  width={1280}
+                  height={960}
+                  loading="eager"
+                  decoding="async"
+                  className="aspect-[4/3] w-full object-cover"
+                />
+                <figcaption className="px-4 py-3 text-xs text-slate-300">
+                  <span className="font-semibold text-cyan-300">{visual.eyebrow}.</span>{" "}
+                  {visual.caption}
+                </figcaption>
+              </figure>
             </div>
           </div>
         </section>

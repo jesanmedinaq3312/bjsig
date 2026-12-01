@@ -1,0 +1,51 @@
+import { createElement, useEffect, useState } from "react";
+import type { ImgHTMLAttributes } from "react";
+
+let definitionPromise: Promise<unknown> | undefined;
+
+function loadDefinition() {
+  if (!definitionPromise) {
+    definitionPromise = import("img-auto-parallax/define").catch(() => undefined);
+  }
+  return definitionPromise;
+}
+
+type ParallaxImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "srcSet"> & {
+  srcSet?: string;
+  srcDepth?: string;
+};
+
+export function ParallaxImage({ srcSet, srcDepth, className, ...props }: ParallaxImageProps) {
+  const [enabled, setEnabled] = useState(false);
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (reduceMotion?.matches) return;
+
+    let cancelled = false;
+    const start = () => {
+      void loadDefinition().then(() => {
+        if (!cancelled && window.customElements?.get("img-auto-parallax")) {
+          setEnabled(true);
+        }
+      });
+    };
+
+    const timeoutId = globalThis.setTimeout(start, 350);
+    return () => {
+      cancelled = true;
+      globalThis.clearTimeout(timeoutId);
+    };
+  }, []);
+
+  if (!enabled) {
+    return <img {...props} srcSet={srcSet} className={className} />;
+  }
+
+  return createElement("img-auto-parallax", {
+    ...props,
+    ...(srcSet ? { srcset: srcSet } : {}),
+    ...(srcDepth ? { "src-depth": srcDepth } : {}),
+    class: className,
+  });
+}

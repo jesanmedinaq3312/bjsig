@@ -4,6 +4,7 @@ import { CookieConsent } from "@/components/CookieConsent";
 import { DashboardPreview } from "@/components/public/DashboardPreview";
 import { CompetitiveComparison } from "@/components/public/CompetitiveComparison";
 import { ModuleExplorer } from "@/components/public/ModuleExplorer";
+import { ParallaxImage } from "@/components/public/ParallaxImage";
 import { PublicFooter } from "@/components/public/PublicFooter";
 import { PublicHeader } from "@/components/public/PublicHeader";
 import rrhhOficina from "@/assets/landing-rrhh-oficina.webp";
@@ -15,6 +16,7 @@ import prevencionImgSm from "@/assets/landing-prevencion-sm.webp";
 import heroAttendanceImg from "@/assets/hero-attendance.webp";
 import heroAttendanceSmImg from "@/assets/hero-attendance-sm.webp";
 import { getPublicModulePath } from "@/lib/publicModules";
+import { publicVisuals } from "@/lib/publicVisuals";
 import { loadPublicLandingBranding, useCompanyBranding } from "@/lib/logo";
 import {
   buildWhatsAppUrl,
@@ -398,7 +400,7 @@ export function PublicLanding({
                 Una plataforma SaaS para gestionar personas y operación por empresa
               </h2>
               <figure className="mt-8 overflow-hidden rounded-2xl border border-slate-200 shadow-sm">
-                <img
+                <ParallaxImage
                   src={rrhhOficina}
                   srcSet={`${rrhhOficinaSm} 640w, ${rrhhOficina} 1280w`}
                   sizes="(max-width: 1023px) calc(100vw - 2rem), 520px"
@@ -476,7 +478,7 @@ export function PublicLanding({
               >
                 Probar un flujo real <ArrowRight size={15} aria-hidden="true" />
               </a>
-              <img
+              <ParallaxImage
                 src={prevencionImg}
                 srcSet={`${prevencionImgSm} 640w, ${prevencionImg} 1280w`}
                 sizes="(max-width: 1023px) calc(100vw - 2rem), 520px"
@@ -544,7 +546,7 @@ export function PublicLanding({
               >
                 Conocer el Portal del Trabajador <ArrowRight size={15} aria-hidden="true" />
               </a>
-              <img
+              <ParallaxImage
                 src={trabajadorTerreno}
                 srcSet={`${trabajadorTerrenoSm} 640w, ${trabajadorTerreno} 1280w`}
                 sizes="(max-width: 1023px) calc(100vw - 2rem), 660px"
@@ -562,9 +564,25 @@ export function PublicLanding({
             id="como-funciona"
             className="mx-auto grid max-w-7xl gap-8 scroll-mt-20 pt-16 sm:pt-20 md:grid-cols-[0.8fr_1.2fr] md:gap-16"
           >
-            <h2 className="public-h2 max-w-xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-              Configura la plataforma para la forma de trabajo de tu empresa
-            </h2>
+            <div>
+              <h2 className="public-h2 max-w-xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+                Configura la plataforma para la forma de trabajo de tu empresa
+              </h2>
+              <figure className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm">
+                <ParallaxImage
+                  src={publicVisuals.insights.src}
+                  alt={publicVisuals.insights.alt}
+                  width={2816}
+                  height={1584}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[16/10] w-full object-cover"
+                />
+                <figcaption className="px-4 py-3 text-xs text-slate-500">
+                  {publicVisuals.insights.caption}
+                </figcaption>
+              </figure>
+            </div>
             <ol className="divide-y divide-slate-200 border-y border-slate-200">
               {[
                 [

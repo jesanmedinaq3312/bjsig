@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { ArrowRight, ArrowUpRight, ChevronRight } from "lucide-react";
+import { ParallaxImage } from "@/components/public/ParallaxImage";
 import { PUBLIC_MODULES, PUBLIC_MODULES_BY_SLUG, getPublicModulePath } from "@/lib/publicModules";
+import { publicAreaVisuals } from "@/lib/publicVisuals";
 
 type ModuleArea = {
   id: string;
@@ -136,6 +138,10 @@ export function ModuleExplorer({ catalog = false }: { catalog?: boolean }) {
   const description =
     activeArea?.description ??
     "Filtra por área para explorar cada página de producto y entender qué procesos puede organizar.";
+  const visual = activeArea
+    ? (publicAreaVisuals[activeArea.id as keyof typeof publicAreaVisuals] ??
+      publicAreaVisuals.gestion)
+    : publicAreaVisuals.gestion;
 
   return (
     <div className="public-module-explorer">
@@ -170,6 +176,23 @@ export function ModuleExplorer({ catalog = false }: { catalog?: boolean }) {
         aria-atomic="false"
       >
         <div>
+          <figure className="mb-7 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm">
+            <ParallaxImage
+              src={visual.src}
+              alt={visual.alt}
+              width={1280}
+              height={960}
+              loading="lazy"
+              decoding="async"
+              className="aspect-[16/9] w-full object-cover"
+            />
+            <figcaption className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs text-slate-500">
+              <span className="font-semibold uppercase tracking-[0.12em] text-blue-700">
+                {visual.eyebrow}
+              </span>
+              <span>{visual.caption}</span>
+            </figcaption>
+          </figure>
           <h3 className="text-xl font-medium leading-snug tracking-tight text-slate-900 sm:text-2xl">
             {title}
           </h3>

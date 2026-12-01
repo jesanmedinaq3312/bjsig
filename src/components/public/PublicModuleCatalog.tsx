@@ -1,8 +1,10 @@
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { CookieConsent } from "@/components/CookieConsent";
 import { ModuleExplorer } from "@/components/public/ModuleExplorer";
+import { ParallaxImage } from "@/components/public/ParallaxImage";
 import { PublicFooter } from "@/components/public/PublicFooter";
 import { PublicHeader } from "@/components/public/PublicHeader";
+import { publicVisuals } from "@/lib/publicVisuals";
 
 export function PublicModuleCatalog() {
   return (
@@ -30,20 +32,36 @@ export function PublicModuleCatalog() {
               </span>
             </nav>
 
-            <div className="mt-7 max-w-4xl">
-              <h1 className="public-h1 text-4xl leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-                Módulos de recursos humanos y gestión empresarial
-              </h1>
-              <p className="public-lead mt-5 max-w-3xl text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">
-                Revisa cómo BJSIGAPP organiza empresas, personas, prevención, documentos y
-                operación. Cada ficha explica el alcance del módulo y sus preguntas habituales.
-              </p>
-              <a
-                href="/#contacto"
-                className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
-              >
-                Solicitar una demostración <ArrowRight size={16} aria-hidden="true" />
-              </a>
+            <div className="mt-7 grid items-center gap-10 lg:grid-cols-[1fr_0.8fr] lg:gap-16">
+              <div className="max-w-4xl">
+                <h1 className="public-h1 text-4xl leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+                  Módulos de recursos humanos y gestión empresarial
+                </h1>
+                <p className="public-lead mt-5 max-w-3xl text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">
+                  Revisa cómo BJSIGAPP organiza empresas, personas, prevención, documentos y
+                  operación. Cada ficha explica el alcance del módulo y sus preguntas habituales.
+                </p>
+                <a
+                  href="/#contacto"
+                  className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                >
+                  Solicitar una demostración <ArrowRight size={16} aria-hidden="true" />
+                </a>
+              </div>
+              <figure className="overflow-hidden rounded-2xl border border-white/15 bg-white/5 shadow-2xl shadow-slate-950/40">
+                <ParallaxImage
+                  src={publicVisuals.platform.src}
+                  alt={publicVisuals.platform.alt}
+                  width={2816}
+                  height={1584}
+                  loading="eager"
+                  decoding="async"
+                  className="aspect-[16/10] w-full object-cover"
+                />
+                <figcaption className="px-4 py-3 text-xs text-slate-300">
+                  {publicVisuals.platform.caption}
+                </figcaption>
+              </figure>
             </div>
           </div>
         </section>
