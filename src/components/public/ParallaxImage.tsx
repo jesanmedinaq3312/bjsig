@@ -50,7 +50,7 @@ export function ParallaxImage({ srcSet, srcDepth, className, ...props }: Paralla
           ...(srcSet ? { srcset: srcSet } : {}),
           ...(srcDepth ? { "src-depth": srcDepth } : {}),
           class: mediaClass,
-          style: "width: 100%; height: 100%;",
+          style: { ...props.style, width: "100%", height: "100%" },
         })
       )}
     </span>
