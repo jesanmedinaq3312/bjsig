@@ -92,6 +92,28 @@
   max-width: 72ch;
 }
 
+.public-parallax-frame {
+  position: relative;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.public-parallax-frame > img,
+.public-parallax-frame > img-auto-parallax {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}
+
+.public-parallax-frame > img-auto-parallax {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
 .public-header {
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);

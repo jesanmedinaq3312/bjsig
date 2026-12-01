@@ -38,14 +38,21 @@ export function ParallaxImage({ srcSet, srcDepth, className, ...props }: Paralla
     };
   }, []);
 
-  if (!enabled) {
-    return <img {...props} srcSet={srcSet} className={className} />;
-  }
+  const mediaClass = "absolute inset-0 h-full w-full object-cover";
 
-  return createElement("img-auto-parallax", {
-    ...props,
-    ...(srcSet ? { srcset: srcSet } : {}),
-    ...(srcDepth ? { "src-depth": srcDepth } : {}),
-    class: className,
-  });
+  return (
+    <span className={`public-parallax-frame ${className ?? ""}`}>
+      {!enabled ? (
+        <img {...props} srcSet={srcSet} className={mediaClass} />
+      ) : (
+        createElement("img-auto-parallax", {
+          ...props,
+          ...(srcSet ? { srcset: srcSet } : {}),
+          ...(srcDepth ? { "src-depth": srcDepth } : {}),
+          class: mediaClass,
+          style: "width: 100%; height: 100%;",
+        })
+      )}
+    </span>
+  );
 }

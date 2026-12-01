@@ -50,8 +50,8 @@ export function PublicModuleCatalog() {
               </div>
               <figure className="overflow-hidden rounded-2xl border border-white/15 bg-white/5 shadow-2xl shadow-slate-950/40">
                 <ParallaxImage
-                  src={publicVisuals.platform.src}
-                  alt={publicVisuals.platform.alt}
+                  src={publicVisuals.worker.src}
+                  alt={publicVisuals.worker.alt}
                   width={2816}
                   height={1584}
                   loading="eager"
@@ -59,7 +59,7 @@ export function PublicModuleCatalog() {
                   className="aspect-[16/10] w-full object-cover"
                 />
                 <figcaption className="px-4 py-3 text-xs text-slate-300">
-                  {publicVisuals.platform.caption}
+                  {publicVisuals.worker.caption}
                 </figcaption>
               </figure>
             </div>

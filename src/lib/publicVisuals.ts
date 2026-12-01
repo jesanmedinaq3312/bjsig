@@ -83,10 +83,10 @@ const moduleVisualKey: Record<string, keyof typeof visuals> = {
 };
 
 export const publicAreaVisuals = {
-  personas: visuals.people,
-  terreno: visuals.prevention,
+  personas: visuals.attendance,
+  terreno: visuals.platform,
   documentos: visuals.compliance,
-  gestion: visuals.platform,
+  gestion: visuals.insights,
 } satisfies Record<string, PublicVisual>;
 
 export function getPublicModuleVisual(slug: string): PublicVisual {
