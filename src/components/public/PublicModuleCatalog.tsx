@@ -50,6 +50,7 @@ export function PublicModuleCatalog() {
               </div>
               <figure className="overflow-hidden rounded-2xl border border-white/15 bg-white/5 shadow-2xl shadow-slate-950/40">
                 <ParallaxImage
+                  interactive
                   src={publicVisuals.worker.src}
                   alt={publicVisuals.worker.alt}
                   width={2816}

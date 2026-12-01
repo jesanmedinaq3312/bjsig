@@ -12,6 +12,7 @@
 <!-- LOVABLE:END -->
 
 - Serve bundled landing photos with small/full WebP srcSet candidates; this reduces mobile downloads without changing configurable remote assets.
+- Public product pages share ParallaxImage with opt-in interactive motion; import the custom element only after hydration, preserve a plain-image fallback, and honor reduced motion so unsupported devices keep usable content.
 - Place the homepage privacy notice in document flow below the header on small screens and as a compact desktop overlay; this prevents it from covering mobile content.
 - Keep semantic linting on the generated preview auth broker but leave its formatting to the generator; platform regeneration otherwise repeatedly breaks CI.
 

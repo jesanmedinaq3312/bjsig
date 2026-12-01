@@ -73,7 +73,10 @@ export function PublicModuleDetail({ module }: { module: PublicModule }) {
               </div>
               <figure className="overflow-hidden rounded-2xl border border-white/15 bg-white/5 shadow-2xl shadow-slate-950/40">
                 <ParallaxImage
+                  interactive
                   src={visual.src}
+                  {...(visual.srcSet ? { srcSet: visual.srcSet } : {})}
+                  sizes="(max-width: 1023px) calc(100vw - 2rem), 480px"
                   alt={visual.alt}
                   width={1280}
                   height={960}
@@ -137,6 +140,41 @@ export function PublicModuleDetail({ module }: { module: PublicModule }) {
             </div>
           </div>
         </section>
+
+        {relatedModules.length > 0 && (
+          <section className="px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8" aria-labelledby="related-visuals-heading">
+            <div className="mx-auto max-w-7xl">
+              <h2 id="related-visuals-heading" className="public-h2 text-2xl sm:text-3xl">
+                Conecta {module.label.toLowerCase()} con tu operación
+              </h2>
+              <div className="public-related-visuals">
+                {relatedModules.map((related) => {
+                  const relatedVisual = getPublicModuleVisual(related.slug);
+                  return (
+                    <a key={related.slug} href={getPublicModulePath(related.slug)}>
+                      <ParallaxImage
+                        interactive
+                        src={relatedVisual.src}
+                        {...(relatedVisual.srcSet ? { srcSet: relatedVisual.srcSet } : {})}
+                        sizes="(max-width: 639px) calc(100vw - 2rem), 400px"
+                        alt={relatedVisual.alt}
+                        width={1280}
+                        height={960}
+                        loading="lazy"
+                        decoding="async"
+                        className="aspect-[16/10] w-full"
+                      />
+                      <span className="public-related-label">
+                        {related.label} <ArrowUpRight size={18} aria-hidden="true" />
+                      </span>
+                      <p className="public-body mt-2 text-sm">{related.description}</p>
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        )}
 
         <section className="bg-white px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8">
           <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">

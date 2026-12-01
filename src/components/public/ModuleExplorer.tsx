@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ArrowRight, ArrowUpRight, ChevronRight } from "lucide-react";
 import { ParallaxImage } from "@/components/public/ParallaxImage";
 import { PUBLIC_MODULES, PUBLIC_MODULES_BY_SLUG, getPublicModulePath } from "@/lib/publicModules";
-import { publicAreaVisuals } from "@/lib/publicVisuals";
+import { getPublicModuleVisual, publicAreaVisuals } from "@/lib/publicVisuals";
 
 type ModuleArea = {
   id: string;
@@ -178,6 +178,7 @@ export function ModuleExplorer({ catalog = false }: { catalog?: boolean }) {
         <div>
           <figure className="mb-7 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm">
             <ParallaxImage
+              interactive={catalog}
               src={visual.src}
               alt={visual.alt}
               width={1280}
@@ -200,10 +201,25 @@ export function ModuleExplorer({ catalog = false }: { catalog?: boolean }) {
             {description}
           </p>
           <ul className="mt-6 list-none p-0">
-            {modules.map((module) =>
-              module ? (
+            {modules.map((module) => {
+              const moduleVisual = module ? getPublicModuleVisual(module.slug) : undefined;
+              return module ? (
                 <li key={module.slug} className="public-module-item">
                   <a href={getPublicModulePath(module.slug)}>
+                    {catalog && (
+                      <ParallaxImage
+                        interactive
+                        src={getPublicModuleVisual(module.slug).src}
+                        {...(moduleVisual?.srcSet ? { srcSet: moduleVisual.srcSet } : {})}
+                        sizes="88px"
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        width={1280}
+                        height={960}
+                        className="public-module-thumbnail"
+                      />
+                    )}
                     <span>
                       <span className="block text-base font-medium leading-6">{module.label}</span>
                       <span className="public-body mt-1 block text-sm leading-6 text-slate-600">
@@ -217,8 +233,8 @@ export function ModuleExplorer({ catalog = false }: { catalog?: boolean }) {
                     />
                   </a>
                 </li>
-              ) : null,
-            )}
+              ) : null;
+            })}
           </ul>
           {!catalog && (
             <a

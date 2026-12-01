@@ -114,6 +114,64 @@
   height: 100%;
 }
 
+.public-parallax-interactive {
+  --parallax-x: 0;
+  --parallax-y: 0;
+}
+
+.public-parallax-interactive > img,
+.public-parallax-interactive > img-auto-parallax:not([data-state="ready"]) {
+  transform: translate3d(calc(var(--parallax-x) * -7px), calc(var(--parallax-y) * -7px), 0) scale(1.045);
+  transition: transform 350ms ease-out;
+}
+
+.public-module-thumbnail {
+  width: 88px;
+  aspect-ratio: 4 / 3;
+  flex-shrink: 0;
+  align-self: flex-start;
+  border-radius: 6px;
+}
+
+.public-related-visuals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.public-related-visuals a {
+  min-width: 0;
+  color: var(--public-ink);
+  text-decoration: none;
+}
+
+.public-related-visuals a:hover {
+  color: var(--public-blue);
+}
+
+.public-related-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+@media (max-width: 480px) {
+  .public-module-thumbnail { width: 64px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-parallax-interactive > img,
+  .public-parallax-interactive > img-auto-parallax {
+    transform: none;
+    transition: none;
+  }
+}
+
 .public-header {
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);

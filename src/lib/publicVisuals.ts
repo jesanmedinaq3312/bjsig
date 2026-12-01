@@ -6,9 +6,13 @@ import promoWorker from "@/assets/promo-worker.webp";
 import prevencionImg from "@/assets/landing-prevencion.webp";
 import rrhhOficina from "@/assets/landing-rrhh-oficina.webp";
 import trabajadorTerreno from "@/assets/landing-trabajador-terreno.webp";
+import prevencionImgSm from "@/assets/landing-prevencion-sm.webp";
+import rrhhOficinaSm from "@/assets/landing-rrhh-oficina-sm.webp";
+import trabajadorTerrenoSm from "@/assets/landing-trabajador-terreno-sm.webp";
 
 export type PublicVisual = {
   src: string;
+  srcSet?: string;
   alt: string;
   eyebrow: string;
   caption: string;
@@ -23,6 +27,7 @@ const visuals = {
   },
   people: {
     src: rrhhOficina,
+    srcSet: `${rrhhOficinaSm} 640w, ${rrhhOficina} 1280w`,
     alt: "Equipo de recursos humanos revisando la planificación de personas en una oficina",
     eyebrow: "Personas y RR. HH.",
     caption: "La información de cada persona queda relacionada con su empresa y sus procesos.",
@@ -35,6 +40,7 @@ const visuals = {
   },
   prevention: {
     src: prevencionImg,
+    srcSet: `${prevencionImgSm} 640w, ${prevencionImg} 1280w`,
     alt: "Encargada de prevención realizando una charla de seguridad con su equipo",
     eyebrow: "Prevención y terreno",
     caption: "Del registro de terreno al seguimiento de incidentes y acciones.",
@@ -59,6 +65,7 @@ const visuals = {
   },
   field: {
     src: trabajadorTerreno,
+    srcSet: `${trabajadorTerrenoSm} 640w, ${trabajadorTerreno} 1280w`,
     alt: "Trabajador en terreno registrando su asistencia desde un teléfono móvil",
     eyebrow: "Operación conectada",
     caption: "La gestión acompaña a los equipos donde ocurre el trabajo.",

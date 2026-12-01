@@ -1,0 +1,2 @@
+- [x] Add interactive photos to the public module catalog and detail pages.
+- [x] Verify pointer motion, mobile scrolling, reduced motion and module navigation.

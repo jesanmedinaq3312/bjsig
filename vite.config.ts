@@ -9,6 +9,9 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 export default defineConfig({
   vite: {
     envPrefix: ["VITE_", "NEXT_PUBLIC_"],
+    optimizeDeps: {
+      exclude: ["img-auto-parallax", "onnxruntime-web"],
+    },
     server: {
       allowedHosts: true,
     },
