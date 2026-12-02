@@ -1,2 +1,4 @@
 - [x] Add interactive photos to the public module catalog and detail pages.
 - [x] Verify pointer motion, mobile scrolling, reduced motion and module navigation.
+- [x] Correct laptop proportions and opening across phone, tablet and desktop sizes.
+- [x] Verify all demo views, internal scrolling, reduced motion and screen resizing (320–2560px).

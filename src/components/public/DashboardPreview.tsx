@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 import {
   BarChart3,
   BriefcaseBusiness,
@@ -238,45 +239,37 @@ const views: Array<{
   },
 ];
 
-const LID_CLOSED_DEG = -95;
+const LID_CLOSED_DEG = -88;
 
 export function DashboardPreview() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [opening, setOpening] = useState(true);
   const previewWrapRef = useRef<HTMLDivElement>(null);
   const lidRef = useRef<HTMLDivElement>(null);
-  const activeView = views[activeIndex];
-  const ActiveIcon = activeView.icon;
-
-  // La tapa parte cerrada antes del primer pintado para que la transición la abra.
-  useLayoutEffect(() => {
-    const reduced =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 639px)").matches;
-    if (reduced) {
-      setOpening(false);
-      return;
-    }
-    lidRef.current?.style.setProperty("transform", `rotateX(${LID_CLOSED_DEG}deg)`);
-  }, []);
+  const activeView = views[activeIndex] ?? views[0];
 
   useEffect(() => {
     const lid = lidRef.current;
     if (!lid) return;
-    if (
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 639px)").matches
-    ) {
-      lid.style.removeProperty("transform");
-      return;
-    }
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     let raf = 0;
+    let timer = 0;
+    let started = false;
     const apply = () => {
+      if (reduced?.matches) {
+        lid.style.transform = "none";
+        setOpening(false);
+        return;
+      }
       const wrap = previewWrapRef.current;
       if (!wrap) return;
       const bounds = wrap.getBoundingClientRect();
-      const isVisible = bounds.bottom > 0 && bounds.top < window.innerHeight;
-      const t = isVisible ? 0 : 1;
+      const isVisible = bounds.bottom > 0 && bounds.top < window.innerHeight * 0.96;
+      if (isVisible && !started) {
+        started = true;
+        timer = window.setTimeout(() => setOpening(false), 1400);
+      }
+      const t = isVisible ? Math.min(1, Math.max(0, -bounds.top / Math.max(bounds.height, 1))) : 1;
       lid.style.transform = `rotateX(${LID_CLOSED_DEG * t}deg)`;
     };
     const onScroll = () => {
@@ -284,15 +277,21 @@ export function DashboardPreview() {
       raf = requestAnimationFrame(apply);
     };
     // Abre la tapa en el siguiente frame; luego el scroll la va cerrando.
-    raf = requestAnimationFrame(() => requestAnimationFrame(apply));
-    const timer = window.setTimeout(() => setOpening(false), 1500);
+    raf = requestAnimationFrame(() => { raf = requestAnimationFrame(apply); });
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    reduced?.addEventListener("change", onScroll);
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      reduced?.removeEventListener("change", onScroll);
       cancelAnimationFrame(raf);
       window.clearTimeout(timer);
     };
   }, []);
+
+  if (!activeView) return null;
+  const ActiveIcon = activeView.icon;
 
   return (
     <div
@@ -305,26 +304,27 @@ export function DashboardPreview() {
         className={`landing-device-frame landing-device-frame--laptop${opening ? " landing-laptop-opening" : ""}`}
       >
         <div className="landing-preview" ref={lidRef}>
-          <div className="landing-laptop-viewport grid grid-cols-1 bg-slate-100 sm:min-h-[340px] sm:grid-cols-[132px_1fr]">
+          <div className="landing-laptop-viewport">
             <nav
               aria-label="Vistas del panel ilustrativo"
-              className="hidden border-r border-slate-200 bg-slate-50 p-2.5 sm:block"
+              className="landing-demo-sidebar"
             >
               <p className="px-2 py-2 text-[10px] font-bold uppercase tracking-wide text-slate-500">
                 Áreas
               </p>
               <div className="space-y-1">
                 {views.map(({ label, icon: Icon }, index) => (
-                  <button
+                  <Button
+                    variant="ghost"
                     key={label}
                     type="button"
                     aria-pressed={activeIndex === index}
                     onClick={() => setActiveIndex(index)}
-                    className={`flex min-h-10 w-full items-center gap-2 rounded-lg px-2 text-left text-[11px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${activeIndex === index ? "bg-blue-100 text-blue-800" : "text-slate-600 hover:bg-white"}`}
+                    className="landing-demo-tab"
                   >
                     <Icon size={14} aria-hidden="true" />
                     {label}
-                  </button>
+                  </Button>
                 ))}
               </div>
               <p className="mt-5 px-2 text-[10px] leading-4 text-slate-500">
@@ -332,8 +332,8 @@ export function DashboardPreview() {
               </p>
             </nav>
 
-            <div className="min-w-0 p-3 sm:p-4">
-              <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="landing-demo-content">
+              <div className="landing-demo-company mb-3 flex items-center justify-between gap-2">
                 <p className="truncate text-xs font-semibold text-slate-600">
                   Empresa de ejemplo · Todas las sucursales
                 </p>
@@ -341,23 +341,24 @@ export function DashboardPreview() {
               </div>
               <nav
                 aria-label="Secciones del panel ilustrativo"
-                className="mb-3 flex gap-1 overflow-x-auto pb-1 sm:hidden"
+                className="landing-demo-mobile-tabs"
               >
                 {views.map(({ label }, index) => (
-                  <button
+                  <Button
+                    variant="ghost"
                     key={label}
                     type="button"
                     aria-pressed={activeIndex === index}
                     onClick={() => setActiveIndex(index)}
-                    className={`min-h-9 shrink-0 rounded-lg px-2.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${activeIndex === index ? "bg-blue-100 text-blue-800" : "text-slate-600 hover:bg-white"}`}
+                    className="landing-demo-tab"
                   >
                     {label}
-                  </button>
+                  </Button>
                 ))}
               </nav>
 
               <section
-                className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4"
+                className="landing-demo-panel"
                 aria-live="polite"
               >
                 <div className="flex items-start gap-2.5 sm:gap-3">

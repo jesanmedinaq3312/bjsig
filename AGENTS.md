@@ -13,6 +13,7 @@
 
 - Serve bundled landing photos with small/full WebP srcSet candidates; this reduces mobile downloads without changing configurable remote assets.
 - Public product pages share ParallaxImage with opt-in interactive motion; import the custom element only after hydration, preserve a plain-image fallback, and honor reduced motion so unsupported devices keep usable content.
+- The landing laptop uses a fixed 16:10 screen ratio and container-based demo layout with internal scrolling; animate the complete lid independently of its base to preserve device proportions at every viewport size.
 - Place the homepage privacy notice in document flow below the header on small screens and as a compact desktop overlay; this prevents it from covering mobile content.
 - Keep semantic linting on the generated preview auth broker but leave its formatting to the generator; platform regeneration otherwise repeatedly breaks CI.
 
