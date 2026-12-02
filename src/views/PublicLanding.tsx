@@ -1,5 +1,18 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { ArrowRight, ArrowUpRight, Check, ChevronRight, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Building2,
+  CalendarDays,
+  Check,
+  ChevronRight,
+  ClipboardList,
+  FileText,
+  GitBranch,
+  ShieldCheck,
+  Smartphone,
+  UsersRound,
+} from "lucide-react";
 import { CookieConsent } from "@/components/CookieConsent";
 import { DashboardPreview } from "@/components/public/DashboardPreview";
 import { CompetitiveComparison } from "@/components/public/CompetitiveComparison";
@@ -494,6 +507,43 @@ export function PublicLanding({
                 El alcance concreto depende del plan y los módulos habilitados para cada
                 organización.
               </p>
+              <div
+                aria-label="Ejemplo de estructura: empresa, sucursales y equipos"
+                className="mt-7 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-slate-900">De la empresa al equipo</p>
+                  <span className="text-xs font-medium text-slate-500">Estructura ilustrativa</span>
+                </div>
+                <div className="mt-4 grid gap-2 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-center">
+                  {[
+                    { icon: Building2, title: "Empresa", detail: "Módulos y permisos" },
+                    { icon: GitBranch, title: "Sucursal", detail: "Áreas y responsables" },
+                    { icon: UsersRound, title: "Equipo", detail: "Personas y procesos" },
+                  ].map(({ icon: Icon, title, detail }, index) => (
+                    <div key={title} className="contents">
+                      <div className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+                          <Icon size={18} aria-hidden="true" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-sm font-semibold text-slate-900">
+                            {title}
+                          </span>
+                          <span className="mt-0.5 block text-xs text-slate-600">{detail}</span>
+                        </span>
+                      </div>
+                      {index < 2 && (
+                        <ArrowRight
+                          size={16}
+                          className="mx-auto rotate-90 text-slate-400 md:rotate-0"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -547,6 +597,52 @@ export function PublicLanding({
                 </article>
               ))}
             </div>
+            <div className="mt-8 border-t border-white/10 pt-6">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-cyan-300">
+                    Un recorrido conectado
+                  </p>
+                  <p className="mt-2 text-sm text-slate-300">
+                    Registros de personas, jornada y prevención en un mismo contexto.
+                  </p>
+                </div>
+                <span className="text-xs text-slate-400">Ejemplo ilustrativo</span>
+              </div>
+              <ol className="mt-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+                {[
+                  { icon: UsersRound, title: "Persona", detail: "Perfil y procesos" },
+                  { icon: CalendarDays, title: "Jornada", detail: "Asistencia y turnos" },
+                  { icon: ShieldCheck, title: "Prevención", detail: "EPP, charlas e incidentes" },
+                  { icon: ClipboardList, title: "Seguimiento", detail: "Registros y acciones" },
+                ].map(({ icon: Icon, title, detail }, index) => (
+                  <li
+                    key={title}
+                    className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.05] p-3"
+                  >
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan-200/10 text-cyan-200">
+                      <Icon size={17} aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold text-white">{title}</span>
+                      <span className="mt-0.5 block text-xs leading-5 text-slate-300">
+                        {detail}
+                      </span>
+                    </span>
+                    {index < 3 && (
+                      <ArrowRight
+                        size={14}
+                        className="hidden shrink-0 text-cyan-200/70 xl:block"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-3 text-xs leading-5 text-slate-400">
+                Las funciones disponibles dependen de los módulos y permisos habilitados.
+              </p>
+            </div>
           </div>
         </section>
 
@@ -578,6 +674,39 @@ export function PublicLanding({
               <h2 className="public-h2 max-w-xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
                 El portal del trabajador acerca la gestión a cada persona
               </h2>
+              <div className="mt-7 max-w-md rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+                <div className="flex items-center gap-3 border-b border-slate-200 pb-4">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-700 text-white">
+                    <Smartphone size={19} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span className="block text-sm font-semibold text-slate-900">
+                      Portal del trabajador
+                    </span>
+                    <span className="mt-0.5 block text-xs text-slate-500">Vista ilustrativa</span>
+                  </span>
+                </div>
+                <ul className="mt-2 divide-y divide-slate-200">
+                  {[
+                    { icon: CalendarDays, label: "Asistencia y turnos" },
+                    { icon: FileText, label: "Documentos y capacitaciones" },
+                    { icon: ClipboardList, label: "Solicitudes y comunicaciones" },
+                  ].map(({ icon: Icon, label }) => (
+                    <li
+                      key={label}
+                      className="flex min-h-12 items-center gap-3 py-2 text-sm text-slate-700"
+                    >
+                      <Icon size={17} className="shrink-0 text-blue-700" aria-hidden="true" />
+                      <span>{label}</span>
+                      <Check
+                        size={15}
+                        className="ml-auto shrink-0 text-emerald-700"
+                        aria-hidden="true"
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
             <div>
               <p className="public-body max-w-2xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
@@ -642,10 +771,16 @@ export function PublicLanding({
                   "Conecta a los equipos",
                   "Administra la operación desde los paneles y ofrece a los trabajadores su portal personal.",
                 ],
-              ].map(([title, text]) => (
-                <li key={title} className="grid gap-2 py-5 sm:grid-cols-[220px_1fr] sm:gap-6">
-                  <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-                  <p className="public-body text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">
+              ].map(([title, text], index) => (
+                <li
+                  key={title}
+                  className="grid grid-cols-[2.5rem_1fr] gap-x-3 gap-y-1 py-5 sm:grid-cols-[3rem_220px_1fr] sm:gap-x-5"
+                >
+                  <span className="row-span-2 flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-xs font-bold text-blue-800 sm:row-span-1">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className="self-center text-base font-semibold text-slate-900">{title}</h3>
+                  <p className="public-body col-start-2 text-sm leading-6 text-slate-600 sm:col-start-auto sm:text-base sm:leading-7">
                     {text}
                   </p>
                 </li>
@@ -659,9 +794,26 @@ export function PublicLanding({
           className="scroll-mt-20 bg-slate-50 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
         >
           <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20">
-            <h2 className="public-h2 max-w-md text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-              Preguntas sobre BJSIGAPP y sus módulos
-            </h2>
+            <div>
+              <h2 className="public-h2 max-w-md text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+                Preguntas sobre BJSIGAPP y sus módulos
+              </h2>
+              <ul className="mt-6 grid gap-2 text-sm text-slate-700 sm:grid-cols-3 lg:grid-cols-1">
+                {[
+                  { icon: CalendarDays, label: "Uso diario y asistencia" },
+                  { icon: ShieldCheck, label: "Seguridad y prevención" },
+                  { icon: Building2, label: "Implementación y costos" },
+                ].map(({ icon: Icon, label }) => (
+                  <li
+                    key={label}
+                    className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-3"
+                  >
+                    <Icon size={17} className="shrink-0 text-blue-700" aria-hidden="true" />
+                    <span>{label}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
             <div>
               <div className="divide-y divide-slate-200 border-y border-slate-200">
                 {questions.map(({ question, answer }) => (
@@ -711,6 +863,39 @@ export function PublicLanding({
                 Cuéntanos sobre tu empresa y los módulos que quieres revisar. Prepararemos una
                 demostración enfocada en tus necesidades.
               </p>
+              <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.05] p-4 sm:p-5">
+                <p className="text-sm font-semibold text-white">Para aprovechar la demo</p>
+                <ul className="mt-3 grid gap-3 text-sm text-slate-300">
+                  <li className="flex items-start gap-3">
+                    <CalendarDays
+                      size={17}
+                      className="mt-0.5 shrink-0 text-cyan-300"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      El proceso que quieres ordenar: asistencia, documentos o prevención.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <GitBranch
+                      size={17}
+                      className="mt-0.5 shrink-0 text-cyan-300"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      Cómo se distribuye tu operación entre empresas, sucursales y equipos.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <UsersRound
+                      size={17}
+                      className="mt-0.5 shrink-0 text-cyan-300"
+                      aria-hidden="true"
+                    />
+                    <span>Cuántas personas usarán la plataforma.</span>
+                  </li>
+                </ul>
+              </div>
               <a
                 href={demoUrl}
                 target="_blank"
