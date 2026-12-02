@@ -571,7 +571,8 @@ export function PublicLanding({
                 href="#contacto"
                 className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-xl bg-cyan-300 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
               >
-                Probar un flujo real <ArrowRight size={15} aria-hidden="true" />
+                Solicitar una demo y revisar un flujo de tu operación{" "}
+                <ArrowRight size={15} aria-hidden="true" />
               </a>
               <ParallaxImage
                 src={prevencionImg}
@@ -663,7 +664,7 @@ export function PublicLanding({
               </p>
             </div>
             <div className="mt-8 sm:mt-10">
-              <ModuleExplorer />
+              <ModuleExplorer demoUrl={demoUrl} />
             </div>
           </div>
         </section>

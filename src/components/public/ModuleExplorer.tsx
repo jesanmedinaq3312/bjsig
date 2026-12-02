@@ -125,7 +125,13 @@ const allQuestions = [
   },
 ];
 
-export function ModuleExplorer({ catalog = false }: { catalog?: boolean }) {
+export function ModuleExplorer({
+  catalog = false,
+  demoUrl,
+}: {
+  catalog?: boolean;
+  demoUrl?: string;
+}) {
   const [activeId, setActiveId] = useState(catalog ? "all" : areas[0].id);
   const activeArea = areas.find((area) => area.id === activeId);
   const modules = activeArea
@@ -243,6 +249,19 @@ export function ModuleExplorer({ catalog = false }: { catalog?: boolean }) {
             >
               Ver el catálogo completo <ArrowRight size={15} aria-hidden="true" />
             </a>
+          )}
+          {demoUrl && (
+            <p className="mt-5 text-sm leading-6 text-slate-600">
+              ¿No sabes qué módulos necesita tu empresa?{" "}
+              <a
+                href={demoUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900"
+              >
+                Solicita una demo por WhatsApp.
+              </a>
+            </p>
           )}
         </div>
 

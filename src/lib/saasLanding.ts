@@ -19,7 +19,7 @@ export const DEFAULT_SAAS_LANDING: SaasLandingSettings = {
   enabled: true,
   heroTitle: "Software multiempresa de RR. HH. y operaciones",
   heroDescription:
-    "Administra personas, asistencia, turnos, prevención, documentos y procesos internos desde una plataforma SaaS. Configura módulos, permisos e identidad para cada empresa.",
+    "Conecta la gestión de personas, la asistencia y la prevención por empresa, con módulos y accesos configurables para cada equipo.",
   primaryCtaLabel: "Solicitar una demo",
   whatsappPhone: "56941228089",
 };
