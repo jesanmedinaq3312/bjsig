@@ -54,6 +54,51 @@ const questions = [
     answer:
       "No. La plataforma ayuda a organizar registros y dar seguimiento a procesos, pero no sustituye la asesoría profesional ni determina por sí sola el cumplimiento de obligaciones legales. Cada empresa debe revisar sus procedimientos y responsabilidades.",
   },
+  {
+    question: "¿Cuánto tiempo ahorra mi equipo?",
+    answer:
+      "Adiós a planillas y papeles: asistencia, documentos y firmas en un solo lugar. Los reportes quedan listos en minutos para que el equipo dedique menos tiempo a tareas administrativas.",
+  },
+  {
+    question: "¿Cómo marcan asistencia los trabajadores?",
+    answer:
+      "Pueden registrar su asistencia escaneando un código QR desde el celular. Cada marca queda asociada a su ubicación y al registro correspondiente.",
+  },
+  {
+    question: "¿Cuánto demora implementarlo?",
+    answer:
+      "La configuración es guiada por nuestro equipo: definimos empresa, módulos, permisos e identidad visual, y apoyamos la carga inicial de trabajadores. El plazo depende del alcance y la información disponible.",
+  },
+  {
+    question: "¿Mis datos están seguros?",
+    answer:
+      "La plataforma contempla acceso por roles, verificación en dos pasos para administradores, separación de datos por empresa y registro de actividad.",
+  },
+  {
+    question: "¿Me ayuda con la Ley Karin, prevención y la Dirección del Trabajo?",
+    answer:
+      "Puedes organizar el canal de denuncias, la matriz de riesgos, charlas, EPP y documentos para tenerlos disponibles ante fiscalizaciones. BJSIGAPP apoya la gestión, pero no reemplaza la asesoría legal.",
+  },
+  {
+    question: "¿Funciona en celular?",
+    answer:
+      "Sí. El portal del trabajador y el panel de gestión se pueden usar desde cualquier dispositivo.",
+  },
+  {
+    question: "¿Puedo usar los colores y el logo de mi empresa?",
+    answer:
+      "Sí. Cada empresa puede contar con su propia identidad visual, incluidos sus colores y logo.",
+  },
+  {
+    question: "¿Qué pasa si crece mi empresa o abro otra sucursal?",
+    answer:
+      "Puedes agregar empresas, sucursales y módulos según tus necesidades, sin cambiar de sistema.",
+  },
+  {
+    question: "¿Cómo se contrata y cuánto cuesta?",
+    answer:
+      "El plan se define según los módulos y la cantidad de trabajadores. La cotización se prepara después de una demo gratuita por WhatsApp.",
+  },
 ];
 
 const differentiators = [
@@ -617,22 +662,38 @@ export function PublicLanding({
             <h2 className="public-h2 max-w-md text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
               Preguntas sobre BJSIGAPP y sus módulos
             </h2>
-            <div className="divide-y divide-slate-200 border-y border-slate-200">
-              {questions.map(({ question, answer }) => (
-                <details key={question} className="group py-5">
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
-                    {question}
-                    <ChevronRight
-                      size={18}
-                      className="shrink-0 text-blue-700 transition-transform group-open:rotate-90"
-                      aria-hidden="true"
-                    />
-                  </summary>
-                  <p className="public-body max-w-3xl pb-2 pr-7 text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">
-                    {answer}
-                  </p>
-                </details>
-              ))}
+            <div>
+              <div className="divide-y divide-slate-200 border-y border-slate-200">
+                {questions.map(({ question, answer }) => (
+                  <details key={question} className="group py-5">
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700">
+                      {question}
+                      <ChevronRight
+                        size={18}
+                        className="shrink-0 text-blue-700 transition-transform group-open:rotate-90"
+                        aria-hidden="true"
+                      />
+                    </summary>
+                    <p className="public-body max-w-3xl pb-2 pr-7 text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">
+                      {answer}
+                    </p>
+                  </details>
+                ))}
+              </div>
+              <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <p className="public-body text-base font-medium text-slate-800">
+                  ¿Tu duda no está aquí? No te quedes atrás: conversemos.
+                </p>
+                <a
+                  href={demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-blue-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
+                >
+                  Pedir demo por WhatsApp
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              </div>
             </div>
           </div>
         </section>
