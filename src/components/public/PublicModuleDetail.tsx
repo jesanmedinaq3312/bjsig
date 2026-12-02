@@ -142,7 +142,10 @@ export function PublicModuleDetail({ module }: { module: PublicModule }) {
         </section>
 
         {relatedModules.length > 0 && (
-          <section className="px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8" aria-labelledby="related-visuals-heading">
+          <section
+            className="px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8"
+            aria-labelledby="related-visuals-heading"
+          >
             <div className="mx-auto max-w-7xl">
               <h2 id="related-visuals-heading" className="public-h2 text-2xl sm:text-3xl">
                 Conecta {module.label.toLowerCase()} con tu operación

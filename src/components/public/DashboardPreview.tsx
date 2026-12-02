@@ -277,7 +277,9 @@ export function DashboardPreview() {
       raf = requestAnimationFrame(apply);
     };
     // Abre la tapa en el siguiente frame; luego el scroll la va cerrando.
-    raf = requestAnimationFrame(() => { raf = requestAnimationFrame(apply); });
+    raf = requestAnimationFrame(() => {
+      raf = requestAnimationFrame(apply);
+    });
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     reduced?.addEventListener("change", onScroll);
@@ -305,10 +307,7 @@ export function DashboardPreview() {
       >
         <div className="landing-preview" ref={lidRef}>
           <div className="landing-laptop-viewport">
-            <nav
-              aria-label="Vistas del panel ilustrativo"
-              className="landing-demo-sidebar"
-            >
+            <nav aria-label="Vistas del panel ilustrativo" className="landing-demo-sidebar">
               <p className="px-2 py-2 text-[10px] font-bold uppercase tracking-wide text-slate-500">
                 Áreas
               </p>
@@ -357,10 +356,7 @@ export function DashboardPreview() {
                 ))}
               </nav>
 
-              <section
-                className="landing-demo-panel"
-                aria-live="polite"
-              >
+              <section className="landing-demo-panel" aria-live="polite">
                 <div className="flex items-start gap-2.5 sm:gap-3">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700 sm:h-9 sm:w-9 sm:rounded-xl">
                     <ActiveIcon size={18} aria-hidden="true" />

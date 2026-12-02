@@ -72,6 +72,24 @@ test("SEO publica robots, sitemap seguro y redirecciones de URLs antiguas", asyn
 });
 
 test("landing muestra accesos y formulario de demo sin envío automático", async ({ page }) => {
+  const heroDescription =
+    "Conecta la gestión de personas, la asistencia y la prevención por empresa, con módulos y accesos configurables para cada equipo.";
+  await page.route("**/rest/v1/rpc/fetch_public_saas_landing", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify([
+        {
+          enabled: true,
+          hero_title: "Software multiempresa de RR. HH. y operaciones",
+          hero_description: heroDescription,
+          primary_cta_label: "Solicitar una demo",
+          whatsapp_phone: "56941228089",
+        },
+      ]),
+    });
+  });
+
   await page.goto("/");
   const cookieDialog = page.getByRole("dialog", { name: "Aviso de privacidad y cookies" });
   if (await cookieDialog.isVisible()) {
@@ -89,6 +107,7 @@ test("landing muestra accesos y formulario de demo sin envío automático", asyn
       level: 1,
     }),
   ).toBeVisible();
+  await expect(page.locator(".public-hero .public-lead")).toHaveText(heroDescription);
   await expect(page.locator('a[href="/modulos"]').first()).toHaveAttribute("href", "/modulos");
   await expect(page.locator('a[href="/#comparativa"]').first()).toHaveAttribute(
     "href",
