@@ -33,4 +33,13 @@ describe("ModuleExplorer", () => {
       screen.getByText(/no sustituye la evaluación profesional ni determina por sí sola/i),
     ).toBeVisible();
   });
+
+  it("muestra el CTA de demo por WhatsApp cuando recibe el enlace", () => {
+    render(<ModuleExplorer demoUrl="https://wa.me/56941228089?text=demo" />);
+
+    expect(screen.getByRole("link", { name: "Solicita una demo por WhatsApp." })).toHaveAttribute(
+      "href",
+      "https://wa.me/56941228089?text=demo",
+    );
+  });
 });
