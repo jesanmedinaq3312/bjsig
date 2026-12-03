@@ -72,6 +72,7 @@ import { DataGovernancePanel } from "@/components/saas/DataGovernancePanel";
 import { PublicLandingSettingsEditor } from "./PublicLandingSettingsEditor";
 import { HeroImagesEditor } from "./HeroImagesEditor";
 import { SaasLandingEditor } from "@/components/saas/SaasLandingEditor";
+import { filterDashboardStorage, getPriorityDashboardRows } from "@/lib/adminDashboard.functions";
 
 const WorkerPortal = lazy(() =>
   import("@/views/WorkerPortal").then((module) => ({
@@ -772,30 +773,15 @@ export function SaaSControlPanel() {
     [storageUsage, tenants],
   );
   const dashboardStorageByTenant = useMemo(() => {
-    const query = dashboardTenantQuery.trim().toLowerCase();
-    const healthByTenant = new Map(monitoringRows.map((row) => [row.tenant.tenant_id, row.status]));
-    return storageByTenant.filter(({ tenant }) => {
-      const matchesQuery =
-        !query ||
-        tenant.tenant_name.toLowerCase().includes(query) ||
-        tenant.tenant_slug.toLowerCase().includes(query);
-      const matchesHealth =
-        dashboardHealthFilter === "all" ||
-        healthByTenant.get(tenant.tenant_id) === dashboardHealthFilter;
-      return matchesQuery && matchesHealth && tenant.tenant_status !== "cortada";
-    });
+    return filterDashboardStorage(
+      storageByTenant,
+      monitoringRows,
+      dashboardTenantQuery,
+      dashboardHealthFilter,
+    );
   }, [dashboardHealthFilter, dashboardTenantQuery, monitoringRows, storageByTenant]);
   const dashboardAttentionRows = useMemo(() => {
-    const query = dashboardTenantQuery.trim().toLowerCase();
-    return monitoringRows
-      .filter((row) => row.status === "attention")
-      .filter(
-        ({ tenant }) =>
-          !query ||
-          tenant.tenant_name.toLowerCase().includes(query) ||
-          tenant.tenant_slug.toLowerCase().includes(query),
-      )
-      .slice(0, 4);
+    return getPriorityDashboardRows(monitoringRows, dashboardTenantQuery);
   }, [dashboardTenantQuery, monitoringRows]);
   // Solo empresas vigentes: excluye registros huérfanos (empresa eliminada) y archivadas.
   const visibleBranding = useMemo(() => {
