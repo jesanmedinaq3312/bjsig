@@ -2245,10 +2245,10 @@ export function SaaSControlPanel() {
     navGroups[0];
 
   return (
-    <div className="min-h-full bg-slate-50/70 px-3 py-4 sm:px-5 sm:py-6 lg:px-8">
-      <div className="mx-auto max-w-[1480px] space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
+    <div className="min-h-full overflow-x-hidden bg-slate-50/70 px-3 py-4 sm:px-5 sm:py-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1480px] space-y-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
             <span
               title={`Empresas · ${tenants.length} instancias bajo gestión`}
               className="flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2 py-1.5 text-xs font-bold text-blue-800"
@@ -2283,7 +2283,7 @@ export function SaaSControlPanel() {
             size="sm"
             onClick={() => void load()}
             disabled={loading}
-            className="bg-white"
+            className="w-full bg-white sm:w-auto"
           >
             <RefreshCw size={14} className={loading ? "animate-spin" : ""} /> Actualizar
             {lastRefresh ? ` · ${lastRefresh.toLocaleTimeString()}` : ""}
@@ -2301,17 +2301,17 @@ export function SaaSControlPanel() {
           className="sticky top-0 z-10 rounded-2xl border border-slate-200 bg-white/95 p-1.5 shadow-sm backdrop-blur"
           aria-label="Secciones del control SaaS"
         >
-          <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:flex">
+          <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 xl:flex">
             {navGroups.map(({ key, label, icon: Icon, items }) => (
               <button
                 key={key}
                 onClick={() => setActiveSection(items[0].key as typeof activeSection)}
                 title={label}
                 aria-label={label}
-                className={`group flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 lg:flex-1 ${activeNavGroup.key === key ? "bg-slate-950 text-white shadow-sm" : "text-slate-500 hover:bg-slate-100 hover:text-slate-800"}`}
+                className={`group flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 sm:text-xs xl:flex-1 ${activeNavGroup.key === key ? "bg-slate-950 text-white shadow-sm" : "text-slate-500 hover:bg-slate-100 hover:text-slate-800"}`}
               >
                 <Icon size={14} />
-                <span>{label}</span>
+                <span className="truncate">{label}</span>
               </button>
             ))}
           </div>
@@ -2595,7 +2595,7 @@ export function SaaSControlPanel() {
                                 : "Cuota pendiente"}
                         </span>
                       </div>
-                      <div className="mt-4 grid grid-cols-3 gap-2 text-xs">
+                      <div className="mt-4 grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
                         <div className="rounded-xl bg-cyan-50 p-3">
                           <span className="block text-[10px] font-bold text-cyan-700">Usado</span>
                           <strong className="mt-1 block text-base font-black text-cyan-950">
