@@ -31,6 +31,8 @@ export function getPublicSeoHead({ path, title, description }: PublicSeoInput) {
   const canonical = origin ? new URL(path, origin).toString() : undefined;
   const image = origin ? new URL("/icons/icon-512.png", origin).toString() : undefined;
   const indexingDirectives = origin ? "index,follow,max-image-preview:large" : "noindex,follow";
+  const googleVerification = import.meta.env.VITE_GOOGLE_SITE_VERIFICATION?.trim();
+  const bingVerification = import.meta.env.VITE_BING_SITE_VERIFICATION?.trim();
 
   return {
     meta: [
@@ -46,6 +48,10 @@ export function getPublicSeoHead({ path, title, description }: PublicSeoInput) {
       { name: "twitter:card", content: image ? "summary_large_image" : "summary" },
       { name: "twitter:title", content: title },
       { name: "twitter:description", content: description },
+      ...(googleVerification
+        ? [{ name: "google-site-verification", content: googleVerification }]
+        : []),
+      ...(bingVerification ? [{ name: "msvalidate.01", content: bingVerification }] : []),
       ...(canonical ? [{ property: "og:url", content: canonical }] : []),
       ...(image
         ? [
