@@ -72,6 +72,7 @@ import { DataGovernancePanel } from "@/components/saas/DataGovernancePanel";
 import { PublicLandingSettingsEditor } from "./PublicLandingSettingsEditor";
 import { HeroImagesEditor } from "./HeroImagesEditor";
 import { SaasLandingEditor } from "@/components/saas/SaasLandingEditor";
+import { filterDashboardStorage, getPriorityDashboardRows } from "@/lib/adminDashboard.functions";
 
 const WorkerPortal = lazy(() =>
   import("@/views/WorkerPortal").then((module) => ({
@@ -630,6 +631,10 @@ export function SaaSControlPanel() {
   } | null>(null);
   const [communicationTenantId, setCommunicationTenantId] = useState("");
   const [onboardingForm, setOnboardingForm] = useState<OnboardingForm | null>(null);
+  const [dashboardTenantQuery, setDashboardTenantQuery] = useState("");
+  const [dashboardHealthFilter, setDashboardHealthFilter] = useState<
+    "all" | "healthy" | "attention"
+  >("all");
 
   // Empresas vigentes: las archivadas ("cortada") solo se ven en la papelera.
   const liveTenants = useMemo(
@@ -767,6 +772,17 @@ export function SaaSControlPanel() {
       }),
     [storageUsage, tenants],
   );
+  const dashboardStorageByTenant = useMemo(() => {
+    return filterDashboardStorage(
+      storageByTenant,
+      monitoringRows,
+      dashboardTenantQuery,
+      dashboardHealthFilter,
+    );
+  }, [dashboardHealthFilter, dashboardTenantQuery, monitoringRows, storageByTenant]);
+  const dashboardAttentionRows = useMemo(() => {
+    return getPriorityDashboardRows(monitoringRows, dashboardTenantQuery);
+  }, [dashboardTenantQuery, monitoringRows]);
   // Solo empresas vigentes: excluye registros huérfanos (empresa eliminada) y archivadas.
   const visibleBranding = useMemo(() => {
     const live = new Set(liveTenants.map((t) => t.tenant_id));
@@ -2245,10 +2261,10 @@ export function SaaSControlPanel() {
     navGroups[0];
 
   return (
-    <div className="min-h-full bg-slate-50/70 px-3 py-4 sm:px-5 sm:py-6 lg:px-8">
-      <div className="mx-auto max-w-[1480px] space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
+    <div className="min-h-full overflow-x-hidden bg-slate-50/70 px-3 py-4 sm:px-5 sm:py-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1480px] space-y-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
             <span
               title={`Empresas · ${tenants.length} instancias bajo gestión`}
               className="flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2 py-1.5 text-xs font-bold text-blue-800"
@@ -2283,7 +2299,7 @@ export function SaaSControlPanel() {
             size="sm"
             onClick={() => void load()}
             disabled={loading}
-            className="bg-white"
+            className="w-full bg-white sm:w-auto"
           >
             <RefreshCw size={14} className={loading ? "animate-spin" : ""} /> Actualizar
             {lastRefresh ? ` · ${lastRefresh.toLocaleTimeString()}` : ""}
@@ -2301,17 +2317,17 @@ export function SaaSControlPanel() {
           className="sticky top-0 z-10 rounded-2xl border border-slate-200 bg-white/95 p-1.5 shadow-sm backdrop-blur"
           aria-label="Secciones del control SaaS"
         >
-          <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:flex">
+          <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 xl:flex">
             {navGroups.map(({ key, label, icon: Icon, items }) => (
               <button
                 key={key}
                 onClick={() => setActiveSection(items[0].key as typeof activeSection)}
                 title={label}
                 aria-label={label}
-                className={`group flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 lg:flex-1 ${activeNavGroup.key === key ? "bg-slate-950 text-white shadow-sm" : "text-slate-500 hover:bg-slate-100 hover:text-slate-800"}`}
+                className={`group flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 sm:text-xs xl:flex-1 ${activeNavGroup.key === key ? "bg-slate-950 text-white shadow-sm" : "text-slate-500 hover:bg-slate-100 hover:text-slate-800"}`}
               >
                 <Icon size={14} />
-                <span>{label}</span>
+                <span className="truncate">{label}</span>
               </button>
             ))}
           </div>
@@ -2330,6 +2346,135 @@ export function SaaSControlPanel() {
             </div>
           )}
         </nav>
+
+        {activeSection === "overview" && (
+          <section className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
+            <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">
+                    Foco operativo
+                  </p>
+                  <h2 className="mt-1 text-lg font-black text-slate-950">Encuentra una empresa</h2>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Filtra el estado de salud antes de entrar al detalle o revisar su actividad.
+                  </p>
+                </div>
+                <Search size={18} className="text-slate-400" aria-hidden="true" />
+              </div>
+              <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
+                <label className="relative block">
+                  <span className="sr-only">Buscar empresa</span>
+                  <Search
+                    size={15}
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                    aria-hidden="true"
+                  />
+                  <input
+                    value={dashboardTenantQuery}
+                    onChange={(event) => setDashboardTenantQuery(event.target.value)}
+                    placeholder="Nombre o slug de empresa"
+                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-xs text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/15"
+                  />
+                </label>
+                <label>
+                  <span className="sr-only">Filtrar estado</span>
+                  <select
+                    value={dashboardHealthFilter}
+                    onChange={(event) =>
+                      setDashboardHealthFilter(event.target.value as typeof dashboardHealthFilter)
+                    }
+                    className="min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 sm:w-auto"
+                  >
+                    <option value="all">Todos los estados</option>
+                    <option value="attention">Requieren atención</option>
+                    <option value="healthy">Salud normal</option>
+                  </select>
+                </label>
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <button
+                  type="button"
+                  onClick={() => setActiveSection("containers")}
+                  className="min-h-10 rounded-xl border border-slate-200 px-2 py-2 text-[11px] font-bold text-slate-700 hover:bg-slate-50"
+                >
+                  Empresas
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveSection("monitoring")}
+                  className="min-h-10 rounded-xl border border-amber-200 bg-amber-50 px-2 py-2 text-[11px] font-bold text-amber-800 hover:bg-amber-100"
+                >
+                  Monitoreo
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveSection("cartera")}
+                  className="min-h-10 rounded-xl border border-blue-200 bg-blue-50 px-2 py-2 text-[11px] font-bold text-blue-800 hover:bg-blue-100"
+                >
+                  Cobranza
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveSection("audit")}
+                  className="min-h-10 rounded-xl border border-violet-200 bg-violet-50 px-2 py-2 text-[11px] font-bold text-violet-800 hover:bg-violet-100"
+                >
+                  Auditoría
+                </button>
+              </div>
+            </div>
+            <div className="rounded-3xl border border-amber-200 bg-amber-50/70 p-4 shadow-sm sm:p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-amber-700">
+                    Atención prioritaria
+                  </p>
+                  <h2 className="mt-1 text-lg font-black text-slate-950">
+                    {dashboardAttentionRows.length} empresa(s) para revisar
+                  </h2>
+                </div>
+                <AlertTriangle size={19} className="text-amber-700" aria-hidden="true" />
+              </div>
+              <div className="mt-3 space-y-2">
+                {dashboardAttentionRows.map(({ tenant, errorCount }) => (
+                  <button
+                    key={tenant.tenant_id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedId(tenant.tenant_id);
+                      setActiveSection("monitoring");
+                    }}
+                    className="flex w-full items-center gap-2 rounded-xl border border-amber-200 bg-white/80 px-3 py-2 text-left hover:bg-white"
+                  >
+                    <span className="min-w-0 flex-1 truncate text-xs font-bold text-slate-800">
+                      {tenant.tenant_name}
+                    </span>
+                    <span className="shrink-0 text-[10px] font-bold text-amber-800">
+                      {errorCount > 0 ? `${errorCount} error(s)` : "Revisar estado"}
+                    </span>
+                    <ChevronRight
+                      size={14}
+                      className="shrink-0 text-amber-700"
+                      aria-hidden="true"
+                    />
+                  </button>
+                ))}
+                {dashboardAttentionRows.length === 0 && (
+                  <p className="rounded-xl border border-dashed border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-800">
+                    No hay empresas críticas con este filtro.
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveSection("monitoring")}
+                className="mt-3 inline-flex min-h-9 items-center gap-1 text-xs font-bold text-amber-800 hover:text-amber-950"
+              >
+                Ver monitoreo completo <ArrowUpRight size={13} />
+              </button>
+            </div>
+          </section>
+        )}
 
         {activeSection === "overview" && (
           <section className="space-y-5">
@@ -2565,106 +2710,118 @@ export function SaaSControlPanel() {
                   <RefreshCw size={14} /> Actualizar
                 </Button>
               </div>
-              <div className="mt-5 grid gap-3 lg:grid-cols-2">
-                {storageByTenant.map(({ tenant, latest, usedBytes, limitBytes, percentage }) => {
-                  const danger = percentage !== null && percentage >= 90;
-                  const warning = percentage !== null && percentage >= 75;
-                  const breakdown = Object.entries(latest?.usage_breakdown ?? {})
-                    .sort(([, left], [, right]) => Number(right.bytes) - Number(left.bytes))
-                    .slice(0, 6);
-                  return (
-                    <div key={tenant.tenant_id} className="rounded-2xl border border-slate-200 p-4">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <h3 className="truncate text-sm font-black text-slate-900">
-                            {tenant.tenant_name}
-                          </h3>
-                          <p className="mt-1 text-[10px] text-slate-500">
-                            Snapshot: {latest?.usage_date ?? "Pendiente de sincronización"}
-                          </p>
-                        </div>
-                        <span
-                          className={`rounded-full px-2 py-1 text-[10px] font-black ${danger ? "bg-red-100 text-red-800" : warning ? "bg-amber-100 text-amber-800" : limitBytes ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"}`}
-                        >
-                          {danger
-                            ? "Crítico"
-                            : warning
-                              ? "Vigilar"
-                              : limitBytes
-                                ? "Normal"
-                                : "Cuota pendiente"}
-                        </span>
-                      </div>
-                      <div className="mt-4 grid grid-cols-3 gap-2 text-xs">
-                        <div className="rounded-xl bg-cyan-50 p-3">
-                          <span className="block text-[10px] font-bold text-cyan-700">Usado</span>
-                          <strong className="mt-1 block text-base font-black text-cyan-950">
-                            {formatBytes(usedBytes)}
-                          </strong>
-                        </div>
-                        <div className="rounded-xl bg-slate-50 p-3">
-                          <span className="block text-[10px] font-bold text-slate-500">
-                            Asignación de plan
-                          </span>
-                          <strong className="mt-1 block text-base font-black text-slate-900">
-                            {limitBytes ? formatBytes(limitBytes) : "No configurada"}
-                          </strong>
-                        </div>
-                        <div className="rounded-xl bg-slate-50 p-3">
-                          <span className="block text-[10px] font-bold text-slate-500">
-                            Ocupación
-                          </span>
-                          <strong className="mt-1 block text-base font-black text-slate-900">
-                            {percentage === null ? "—" : `${percentage.toFixed(1)}%`}
-                          </strong>
-                        </div>
-                      </div>
-                      <p className="mt-3 text-[11px] text-slate-500">
-                        {Number(latest?.records_count ?? 0).toLocaleString("es-CL")} registros ·{" "}
-                        {Number(latest?.files_count ?? 0).toLocaleString("es-CL")} archivos lógicos
-                      </p>
-                      <div className="mt-4 rounded-2xl border border-slate-100 bg-slate-50/80 p-3">
-                        <div className="mb-2 flex items-center justify-between">
-                          <span className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">
-                            Uso por tipo
-                          </span>
-                          <span className="text-[10px] font-semibold text-slate-400">
-                            widget de capacidad
+              <div className="mt-5 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                <span>
+                  Mostrando {dashboardStorageByTenant.length} de {liveTenants.length} empresas
+                </span>
+                {lastRefresh && <span>Actualizado {lastRefresh.toLocaleTimeString()}</span>}
+              </div>
+              <div className="mt-3 grid gap-3 lg:grid-cols-2">
+                {dashboardStorageByTenant.map(
+                  ({ tenant, latest, usedBytes, limitBytes, percentage }) => {
+                    const danger = percentage !== null && percentage >= 90;
+                    const warning = percentage !== null && percentage >= 75;
+                    const breakdown = Object.entries(latest?.usage_breakdown ?? {})
+                      .sort(([, left], [, right]) => Number(right.bytes) - Number(left.bytes))
+                      .slice(0, 6);
+                    return (
+                      <div
+                        key={tenant.tenant_id}
+                        className="rounded-2xl border border-slate-200 p-4"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <h3 className="truncate text-sm font-black text-slate-900">
+                              {tenant.tenant_name}
+                            </h3>
+                            <p className="mt-1 text-[10px] text-slate-500">
+                              Snapshot: {latest?.usage_date ?? "Pendiente de sincronización"}
+                            </p>
+                          </div>
+                          <span
+                            className={`rounded-full px-2 py-1 text-[10px] font-black ${danger ? "bg-red-100 text-red-800" : warning ? "bg-amber-100 text-amber-800" : limitBytes ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"}`}
+                          >
+                            {danger
+                              ? "Crítico"
+                              : warning
+                                ? "Vigilar"
+                                : limitBytes
+                                  ? "Normal"
+                                  : "Cuota pendiente"}
                           </span>
                         </div>
-                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                          {breakdown.map(([tableName, usage]) => (
-                            <div
-                              key={tableName}
-                              className="rounded-xl border border-white bg-white p-2.5 shadow-sm"
-                            >
-                              <span className="block truncate text-[10px] font-bold text-slate-600">
-                                {formatUsageLabel(tableName)}
-                              </span>
-                              <strong className="mt-1 block text-sm font-black text-slate-950">
-                                {formatBytes(Number(usage.bytes))}
-                              </strong>
-                              <span className="text-[9px] text-slate-400">
-                                {Number(usage.records).toLocaleString("es-CL")} registros
-                              </span>
-                            </div>
-                          ))}
+                        <div className="mt-4 grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
+                          <div className="rounded-xl bg-cyan-50 p-3">
+                            <span className="block text-[10px] font-bold text-cyan-700">Usado</span>
+                            <strong className="mt-1 block text-base font-black text-cyan-950">
+                              {formatBytes(usedBytes)}
+                            </strong>
+                          </div>
+                          <div className="rounded-xl bg-slate-50 p-3">
+                            <span className="block text-[10px] font-bold text-slate-500">
+                              Asignación de plan
+                            </span>
+                            <strong className="mt-1 block text-base font-black text-slate-900">
+                              {limitBytes ? formatBytes(limitBytes) : "No configurada"}
+                            </strong>
+                          </div>
+                          <div className="rounded-xl bg-slate-50 p-3">
+                            <span className="block text-[10px] font-bold text-slate-500">
+                              Ocupación
+                            </span>
+                            <strong className="mt-1 block text-base font-black text-slate-900">
+                              {percentage === null ? "—" : `${percentage.toFixed(1)}%`}
+                            </strong>
+                          </div>
                         </div>
-                        {breakdown.length === 0 && (
-                          <p className="text-[10px] text-slate-400">
-                            Desglose pendiente de sincronización.
-                          </p>
-                        )}
+                        <p className="mt-3 text-[11px] text-slate-500">
+                          {Number(latest?.records_count ?? 0).toLocaleString("es-CL")} registros ·{" "}
+                          {Number(latest?.files_count ?? 0).toLocaleString("es-CL")} archivos
+                          lógicos
+                        </p>
+                        <div className="mt-4 rounded-2xl border border-slate-100 bg-slate-50/80 p-3">
+                          <div className="mb-2 flex items-center justify-between">
+                            <span className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">
+                              Uso por tipo
+                            </span>
+                            <span className="text-[10px] font-semibold text-slate-400">
+                              widget de capacidad
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                            {breakdown.map(([tableName, usage]) => (
+                              <div
+                                key={tableName}
+                                className="rounded-xl border border-white bg-white p-2.5 shadow-sm"
+                              >
+                                <span className="block truncate text-[10px] font-bold text-slate-600">
+                                  {formatUsageLabel(tableName)}
+                                </span>
+                                <strong className="mt-1 block text-sm font-black text-slate-950">
+                                  {formatBytes(Number(usage.bytes))}
+                                </strong>
+                                <span className="text-[9px] text-slate-400">
+                                  {Number(usage.records).toLocaleString("es-CL")} registros
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                          {breakdown.length === 0 && (
+                            <p className="text-[10px] text-slate-400">
+                              Desglose pendiente de sincronización.
+                            </p>
+                          )}
+                        </div>
+                        <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
+                          <div
+                            className={`h-full rounded-full ${danger ? "bg-red-500" : warning ? "bg-amber-500" : "bg-cyan-500"}`}
+                            style={{ width: `${Math.min(percentage ?? 0, 100)}%` }}
+                          />
+                        </div>
                       </div>
-                      <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
-                        <div
-                          className={`h-full rounded-full ${danger ? "bg-red-500" : warning ? "bg-amber-500" : "bg-cyan-500"}`}
-                          style={{ width: `${Math.min(percentage ?? 0, 100)}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
+                    );
+                  },
+                )}
                 {storageByTenant.length === 0 && (
                   <p className="rounded-xl border border-dashed border-cyan-200 bg-cyan-50/50 p-4 text-xs text-slate-500 lg:col-span-2">
                     No hay empresas activas para mostrar.
