@@ -8,14 +8,18 @@ Antes de publicar en el dominio definitivo, configura `VITE_PUBLIC_SITE_URL` en 
 
 Sin esa variable, las páginas públicas responden con `noindex,follow`, omiten canonical y URLs sociales absolutas, y `/sitemap.xml` responde 503 para no inventar un dominio ni enviar URLs de Preview a buscadores.
 
-## Google Search Console
+## Google Search Console y Bing Webmaster Tools
+
+En el entorno de producción configura `VITE_PUBLIC_SITE_URL` con el origen HTTPS real. Para verificar el sitio mediante HTML, copia los tokens entregados por cada herramienta en `VITE_GOOGLE_SITE_VERIFICATION` y `VITE_BING_SITE_VERIFICATION`. Como alternativa, la propiedad puede verificarse mediante DNS y esas dos variables pueden permanecer vacías.
 
 Cuando el dominio y el despliegue público estén definidos:
 
 1. Verifica la propiedad del dominio en Google Search Console.
-2. Comprueba que `/`, `/modulos` y varias rutas `/modulos/...` responden con su contenido y metadatos en el HTML inicial.
-3. Confirma que `https://<dominio-real>/robots.txt` anuncia el sitemap y bloquea los accesos privados.
-4. Confirma que `https://<dominio-real>/sitemap.xml` incluye `/`, `/modulos` y cada página pública de módulos, sin rutas de acceso privado.
-5. Envía el sitemap desde Search Console y revisa la inspección de URL para las páginas prioritarias.
+2. Verifica el mismo dominio en Bing Webmaster Tools.
+3. Comprueba que `/`, `/modulos` y varias rutas `/modulos/...` responden con su contenido y metadatos en el HTML inicial.
+4. Confirma que `https://<dominio-real>/robots.txt` anuncia el sitemap y bloquea los accesos privados.
+5. Confirma que `https://<dominio-real>/sitemap.xml` incluye `/`, `/modulos` y cada página pública de módulos, sin rutas de acceso privado.
+6. Envía el sitemap `https://<dominio-real>/sitemap.xml` en ambas herramientas.
+7. Usa la inspección de URL de Google y la herramienta de inspección de Bing para solicitar el rastreo de las páginas prioritarias.
 
-No se debe someter el host temporal de Preview como propiedad de producción. Una modificación del código no garantiza por sí sola indexación; Google decide el rastreo y la inclusión.
+No se debe someter el host temporal de Preview como propiedad de producción. Una modificación del código no garantiza por sí sola indexación; Google y Bing deciden el rastreo y la inclusión.
