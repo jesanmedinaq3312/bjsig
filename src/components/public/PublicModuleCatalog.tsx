@@ -56,6 +56,7 @@ export function PublicModuleCatalog() {
                   width={2816}
                   height={1584}
                   loading="eager"
+                  fetchPriority="high"
                   decoding="async"
                   className="aspect-[16/10] w-full object-cover"
                 />

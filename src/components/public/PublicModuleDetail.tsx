@@ -81,6 +81,7 @@ export function PublicModuleDetail({ module }: { module: PublicModule }) {
                   width={1280}
                   height={960}
                   loading="eager"
+                  fetchPriority="high"
                   decoding="async"
                   className="aspect-[4/3] w-full object-cover"
                 />
