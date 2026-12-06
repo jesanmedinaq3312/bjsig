@@ -24,7 +24,19 @@ export function ParallaxImage({
   ...props
 }: ParallaxImageProps) {
   const [enabled, setEnabled] = useState(false);
+  const [idleSway, setIdleSway] = useState(false);
   const frameRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const desktopMotion = window.matchMedia?.(
+      "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+    );
+    if (!desktopMotion) return;
+    const updateIdleSway = () => setIdleSway(desktopMotion.matches);
+    updateIdleSway();
+    desktopMotion.addEventListener("change", updateIdleSway);
+    return () => desktopMotion.removeEventListener("change", updateIdleSway);
+  }, []);
 
   useEffect(() => {
     const frame = frameRef.current;
@@ -125,7 +137,13 @@ export function ParallaxImage({
           ...(srcSet ? { srcset: srcSet } : {}),
           ...(srcDepth ? { "src-depth": srcDepth } : {}),
           ...(interactive
-            ? { trigger: "both", idle: "sway", strength: 0.025, smoothing: 180, model: "fastdepth" }
+            ? {
+                trigger: "both",
+                idle: idleSway ? "sway" : "none",
+                strength: 0.025,
+                smoothing: 180,
+                model: "fastdepth",
+              }
             : {}),
           class: mediaClass,
           style: { ...props.style, width: "100%", height: "100%" },
