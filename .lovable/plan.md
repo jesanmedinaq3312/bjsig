@@ -1,25 +1,40 @@
-# Ampliar la sección "Preguntas" de la landing
+# Plan: refactorización por etapas y endurecimiento de seguridad
 
-## Objetivo
-Pasar de 5 a unas 14 preguntas que respondan dudas reales de compra y, a la vez, promocionen la app (ahorro de tiempo, control, seguridad, "no te quedes atrás"), cerrando con un llamado a pedir la demo. Se mantienen intactos el H1/H2 de la landing.
+Objetivo: dividir las pantallas más grandes sin cambiar lo que ve el usuario, pasar las vistas privadas a direcciones reales y cerrar los puntos débiles en el orden de riesgo.
 
-## Preguntas nuevas (se suman a las 5 actuales)
-1. ¿Cuánto tiempo ahorra mi equipo? — Adiós a planillas y papeles: asistencia, documentos y firmas en un solo lugar; reportes listos en minutos.
-2. ¿Cómo marcan asistencia los trabajadores? — Escaneo QR desde el celular, con ubicación y registro de cada marca.
-3. ¿Cuánto demora implementarlo? — Configuración guiada por nuestro equipo: empresa, módulos, permisos e identidad; carga inicial de trabajadores.
-4. ¿Mis datos están seguros? — Acceso por roles, verificación en dos pasos para administradores, separación de datos por empresa y registro de actividad.
-5. ¿Me ayuda con la Ley Karin, prevención y la Dirección del Trabajo? — Canal de denuncias, matriz de riesgos, charlas, EPP y documentos ordenados para fiscalizaciones (sin reemplazar asesoría legal).
-6. ¿Funciona en celular? — Sí, el portal del trabajador y el panel se usan desde cualquier dispositivo.
-7. ¿Puedo usar los colores y el logo de mi empresa? — Identidad visual propia por empresa.
-8. ¿Qué pasa si crece mi empresa o abro otra sucursal? — Agregas empresas, sucursales y módulos sin cambiar de sistema.
-9. ¿Cómo se contrata y cuánto cuesta? — Plan según módulos y cantidad de trabajadores; se cotiza tras una demo gratuita por WhatsApp.
+## Fase 1 — Seguridad primero (mayor riesgo)
+1. Ejecutar el escaneo de seguridad rápido y el profundo, y ordenar los hallazgos por gravedad.
+2. Aislamiento entre empresas: revisar que todas las tablas con `tenant_id` tengan reglas que impidan leer o escribir datos de otra empresa. Agregar una prueba por tabla crítica (Tesorería, Trabajadores, Ley Karin, documentos).
+3. Validación en el servidor de acciones sensibles: marcación de asistencia (GPS y hora validados en el servidor, no solo en el navegador), montos y fechas de Tesorería, y cambios de rol.
+4. Archivos: facturas y documentos solo con enlaces firmados de corta duración y validar el tipo y el tamaño también en el servidor.
+5. Revisar las funciones del servidor con privilegios (`saasDataCatalog.functions.ts`) para confirmar que verifican la sesión, el rol de dueño de la plataforma y la verificación en dos pasos antes de usar el acceso de administrador.
+6. Encabezados de seguridad (CSP, no-frame, no-sniff) y límites de intentos en el ingreso de trabajadores. CAPTCHA no se reintroduce (es regla del proyecto).
 
-## Cierre promocional
-Bajo la lista: frase corta tipo "¿Tu duda no está aquí?" + botón "Pedir demo por WhatsApp" que usa el mismo enlace del formulario de contacto.
+## Fase 2 — Modularizar las pantallas grandes
+Mismo patrón que Tesorería: carpeta por pantalla con `types.ts`, un hook de datos y componentes por pestaña. La exportación pública de cada pantalla no cambia.
+| Pantalla | Líneas | División |
+| --- | --- | --- |
+| Treasury.tsx | 878 | terminar: hook `useTreasuryData`, pestañas Movimientos, Arqueo, Proveedores y Servicios |
+| EppWarehouse.tsx | 1003 | inventario, entregas, trazabilidad y formularios |
+| Dashboard.tsx | 866 | tarjetas de indicadores y paneles independientes |
+| Trainings.tsx, SecurityBreaches.tsx, Vacations.tsx | 750–830 | tipos, hook y pestañas |
+| PublicLanding.tsx | 1099 | una sección por archivo (solo si lo pides, por regla de la landing) |
+
+Las fórmulas de negocio (arqueo, saldos, días de vacaciones) pasan a `src/lib` con pruebas.
+
+## Fase 3 — Direcciones reales para las vistas privadas
+Hoy `App.tsx` decide qué pantalla mostrar usando una preferencia guardada en el navegador (`VIEW_STORAGE_KEY`).
+1. Crear un layout `_authenticated` con la sesión, la empresa activa y el control de GPS.
+2. Mover cada pantalla a su propia ruta (`/app/tesoreria`, `/app/trabajadores`…), una por una.
+3. Reemplazar el estado guardado por la URL: enlaces directos, botón atrás y carga por partes.
+4. Redirigir las direcciones antiguas.
+
+## Orden de entrega
+```text
+Fase 1 (seguridad) -> Fase 2 (Tesorería, EPP, Dashboard...) -> Fase 3 (rutas, pantalla por pantalla)
+```
+Cada paso queda verificado (tipos, pruebas y revisión en la vista previa) y guardado por separado.
 
 ## Detalles técnicos
-- Solo se edita el arreglo `questions` y el bloque `#preguntas` en `src/views/PublicLanding.tsx`.
-- Se verifica en computador y celular que las preguntas abren y el botón lleva a WhatsApp.
-
-## Pendiente de confirmar
-- Plazos de implementación y si la demo es gratuita: se redactarán sin cifras exactas hasta que los confirmes.
+- Las pruebas de aislamiento entre empresas necesitan acceso de lectura al backend externo; si no está disponible, se entregan como scripts SQL de solo lectura.
+- Las reglas nuevas de arquitectura se registran en AGENTS.md.
