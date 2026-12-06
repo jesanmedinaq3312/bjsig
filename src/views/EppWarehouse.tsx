@@ -4,16 +4,9 @@ import {
   Package,
   ArrowDownToLine,
   ArrowUpFromLine,
-  Trash2,
   AlertTriangle,
-  Search,
   History,
   HardHat,
-  FileSpreadsheet,
-  FileText,
-  ChevronLeft,
-  ChevronRight,
-  CheckCircle2,
   QrCode,
 } from "lucide-react";
 import { Card, CardHeader, Button, Badge, EmptyState, Spinner } from "@/components/ui";
@@ -22,16 +15,10 @@ import { audit } from "@/lib/audit";
 import { useToast } from "@/components/Toast";
 import { useConfirm } from "@/hooks/useConfirm";
 import { normalizeRut } from "@/lib/rut";
-import { ExportService } from "@/lib/export";
-import { ExportPdf } from "@/lib/exportPdf";
-import { usePagination } from "@/hooks/usePagination";
 import { EppQrConfirm } from "@/components/EppQrConfirm";
 import type { AppData } from "@/hooks/useAppData";
 import {
   type EppItem,
-  type EppStock,
-  type EppDelivery,
-  type EppReturn,
   type Tab,
   type ModalMode,
   type DeliverForm,
@@ -40,6 +27,9 @@ import {
 import { EppModal } from "./epp-warehouse/EppModal";
 import { QuickDeliverForm } from "./epp-warehouse/QuickDeliverForm";
 import { TerrainEppTab } from "./epp-warehouse/TerrainEppTab";
+import { InventoryTab } from "./epp-warehouse/InventoryTab";
+import { HistoryTab } from "./epp-warehouse/HistoryTab";
+import { ReturnsTab } from "./epp-warehouse/ReturnsTab";
 import { useEppWarehouseData } from "./epp-warehouse/useEppWarehouseData";
 
 export function EppWarehouseView({
@@ -62,7 +52,6 @@ export function EppWarehouseView({
     !unrestricted && (canDeliver || canReturn) && !canManageItems && !canManageStock;
   const [tab, setTab] = useState<Tab>("stock");
   const { items, stock, deliveries, returns, loading, loadAll } = useEppWarehouseData();
-  const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<ModalMode>("item");
   const [qrConfirm, setQrConfirm] = useState<{ deliverForm: DeliverForm } | null>(null);
@@ -73,43 +62,10 @@ export function EppWarehouseView({
   const itemNameMap = useMemo(() => new Map(items.map((i) => [i.id, i.name])), [items]);
   const workerNameMap = useMemo(() => new Map(workers.map((w) => [w.rut, w.full_name])), [workers]);
 
-  const filteredItems = useMemo(() => {
-    const q = search.toLowerCase().trim();
-    if (!q) return items;
-    return items.filter(
-      (i) =>
-        i.name.toLowerCase().includes(q) ||
-        i.category.toLowerCase().includes(q) ||
-        (i.sku ?? "").toLowerCase().includes(q),
-    );
-  }, [items, search]);
-
   const lowStockCount = useMemo(
     () => stock.filter((s) => s.quantity <= s.min_quantity).length,
     [stock],
   );
-
-  const {
-    page: stockPage,
-    totalPages: stockTotalPages,
-    pageItems: stockPageItems,
-    setPage: setStockPage,
-    total: stockTotal,
-  } = usePagination(filteredItems, 50);
-  const {
-    page: histPage,
-    totalPages: histTotalPages,
-    pageItems: histPageItems,
-    setPage: setHistPage,
-    total: histTotal,
-  } = usePagination(deliveries, 50);
-  const {
-    page: retPage,
-    totalPages: retTotalPages,
-    pageItems: retPageItems,
-    setPage: setRetPage,
-    total: retTotal,
-  } = usePagination(returns, 50);
 
   function openModal(mode: ModalMode) {
     setModalMode(mode);
@@ -404,62 +360,6 @@ export function EppWarehouseView({
     }
   }
 
-  function exportInventoryExcel() {
-    const rows = items.map((item) => {
-      const itemStock = stock.filter((s) => s.item_id === item.id);
-      const totalQty = itemStock.reduce((sum, s) => sum + s.quantity, 0);
-      const sizes =
-        itemStock.map((s) => `${s.size_label}: ${s.quantity}`).join(", ") || "Sin stock";
-      return {
-        Item: item.name,
-        Categoria: item.category,
-        SKU: item.sku ?? "",
-        "Stock Total": totalQty,
-        "Stock Minimo": item.min_stock,
-        "Costo Unitario": item.unit_cost,
-        Tallas: sizes,
-        Estado: totalQty <= item.min_stock ? "Bajo minimo" : "OK",
-      };
-    });
-    ExportService.toExcel(rows, "Inventario EPP", "inventario_epp");
-  }
-
-  function exportInventoryPdf() {
-    const headers = [
-      "Item",
-      "Categoria",
-      "SKU",
-      "Stock Total",
-      "Minimo",
-      "Costo Unit.",
-      "Tallas",
-      "Estado",
-    ];
-    const body = items.map((item) => {
-      const itemStock = stock.filter((s) => s.item_id === item.id);
-      const totalQty = itemStock.reduce((sum, s) => sum + s.quantity, 0);
-      const sizes =
-        itemStock.map((s) => `${s.size_label}: ${s.quantity}`).join(", ") || "Sin stock";
-      return [
-        item.name,
-        item.category,
-        item.sku ?? "",
-        String(totalQty),
-        String(item.min_stock),
-        `${item.unit_cost.toLocaleString("es-CL")}`,
-        sizes,
-        totalQty <= item.min_stock ? "Bajo minimo" : "OK",
-      ];
-    });
-    ExportPdf.toPdf(
-      "Inventario de EPP",
-      headers,
-      body,
-      "inventario_epp",
-      "Listado completo de items y stock",
-    );
-  }
-
   if (loading) return <Spinner />;
 
   const tabs: { key: Tab; label: string; icon: typeof Package }[] = [
@@ -520,180 +420,13 @@ export function EppWarehouseView({
       </div>
 
       {tab === "stock" && (
-        <Card>
-          <CardHeader title="Inventario de EPP" subtitle={`${filteredItems.length} items`} />
-          <div className="flex flex-wrap items-center gap-2 mb-3">
-            <div className="relative max-w-sm flex-1 min-w-[180px]">
-              <Search size={16} className="absolute left-3 top-2.5 text-slate-400" />
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Buscar item..."
-                className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-            <div className="flex gap-2 ml-auto">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={exportInventoryExcel}
-                disabled={items.length === 0}
-              >
-                <FileSpreadsheet size={15} /> Excel
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={exportInventoryPdf}
-                disabled={items.length === 0}
-              >
-                <FileText size={15} /> PDF
-              </Button>
-            </div>
-          </div>
-          {filteredItems.length === 0 ? (
-            <EmptyState message="No hay items de EPP registrados" icon={<Package size={32} />} />
-          ) : (
-            <>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs text-slate-500 uppercase">
-                      <th className="px-4 py-2.5 font-medium">Item</th>
-                      <th className="px-4 py-2.5 font-medium">Categoría</th>
-                      <th className="px-4 py-2.5 font-medium">SKU</th>
-                      <th className="px-4 py-2.5 font-medium">Talla</th>
-                      <th className="px-4 py-2.5 font-medium text-center">Stock</th>
-                      <th className="px-4 py-2.5 font-medium text-center">Mínimo</th>
-                      <th className="px-4 py-2.5 font-medium">Costo Unit.</th>
-                      <th className="px-4 py-2.5 font-medium text-right">Acciones</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {stockPageItems.map((item) => {
-                      const itemStock = stock.filter((s) => s.item_id === item.id);
-                      return itemStock.length === 0 ? (
-                        <tr key={item.id} className="border-b border-slate-100">
-                          <td className="px-4 py-3 font-medium text-slate-800">{item.name}</td>
-                          <td className="px-4 py-3 text-slate-600">{item.category}</td>
-                          <td className="px-4 py-3 text-slate-400 font-mono text-xs">
-                            {item.sku ?? "—"}
-                          </td>
-                          <td className="px-4 py-3 text-slate-400">—</td>
-                          <td className="px-4 py-3 text-center">
-                            <Badge className="bg-red-50 text-red-700 border-red-200">
-                              Sin stock
-                            </Badge>
-                          </td>
-                          <td className="px-4 py-3 text-center text-slate-400">{item.min_stock}</td>
-                          <td className="px-4 py-3 text-slate-600">
-                            ${item.unit_cost.toLocaleString("es-CL")}
-                          </td>
-                          <td className="px-4 py-3 text-right">
-                            {canManageItems && canDeleteEpp ? (
-                              <button
-                                onClick={() => handleDeleteItem(item)}
-                                className="p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 rounded"
-                                title="Eliminar item"
-                              >
-                                <Trash2 size={14} />
-                              </button>
-                            ) : (
-                              <span
-                                className="text-xs text-slate-300"
-                                title="Sin permiso de eliminación"
-                              >
-                                —
-                              </span>
-                            )}
-                          </td>
-                        </tr>
-                      ) : (
-                        itemStock.map((s) => {
-                          const isLow = s.quantity <= s.min_quantity;
-                          return (
-                            <tr
-                              key={`${item.id}-${s.id}`}
-                              className="border-b border-slate-100 hover:bg-slate-50"
-                            >
-                              <td className="px-4 py-3 font-medium text-slate-800">{item.name}</td>
-                              <td className="px-4 py-3 text-slate-600">{item.category}</td>
-                              <td className="px-4 py-3 text-slate-400 font-mono text-xs">
-                                {item.sku ?? "—"}
-                              </td>
-                              <td className="px-4 py-3 text-slate-600">{s.size_label}</td>
-                              <td className="px-4 py-3 text-center">
-                                <Badge
-                                  className={
-                                    isLow
-                                      ? "bg-red-50 text-red-700 border-red-200"
-                                      : "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                  }
-                                >
-                                  {s.quantity}
-                                </Badge>
-                              </td>
-                              <td className="px-4 py-3 text-center text-slate-400">
-                                {s.min_quantity}
-                              </td>
-                              <td className="px-4 py-3 text-slate-600">
-                                ${item.unit_cost.toLocaleString("es-CL")}
-                              </td>
-                              <td className="px-4 py-3 text-right">
-                                {canManageItems && canDeleteEpp ? (
-                                  <button
-                                    onClick={() => handleDeleteItem(item)}
-                                    className="p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 rounded"
-                                    title="Eliminar item"
-                                  >
-                                    <Trash2 size={14} />
-                                  </button>
-                                ) : (
-                                  <span
-                                    className="text-xs text-slate-300"
-                                    title="Sin permiso de eliminación"
-                                  >
-                                    —
-                                  </span>
-                                )}
-                              </td>
-                            </tr>
-                          );
-                        })
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-              {stockTotalPages > 1 && (
-                <div className="flex items-center justify-between px-5 py-3 border-t border-slate-100">
-                  <span className="text-xs text-slate-500">
-                    Página {stockPage} de {stockTotalPages} · {stockTotal} items
-                  </span>
-                  <div className="flex items-center gap-1">
-                    <button
-                      onClick={() => setStockPage(Math.max(1, stockPage - 1))}
-                      disabled={stockPage === 1}
-                      className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
-                    >
-                      <ChevronLeft size={16} />
-                    </button>
-                    <span className="px-3 text-xs font-medium text-slate-700">
-                      {stockPage} / {stockTotalPages}
-                    </span>
-                    <button
-                      onClick={() => setStockPage(Math.min(stockTotalPages, stockPage + 1))}
-                      disabled={stockPage === stockTotalPages}
-                      className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
-                    >
-                      <ChevronRight size={16} />
-                    </button>
-                  </div>
-                </div>
-              )}
-            </>
-          )}
-        </Card>
+        <InventoryTab
+          items={items}
+          stock={stock}
+          canManageItems={canManageItems}
+          canDeleteEpp={canDeleteEpp}
+          onDeleteItem={handleDeleteItem}
+        />
       )}
 
       {tab === "deliver" && (
@@ -732,187 +465,21 @@ export function EppWarehouseView({
       )}
 
       {tab === "history" && (
-        <Card>
-          <CardHeader title="Historial de Entregas" subtitle={`${deliveries.length} registros`} />
-          {deliveries.length === 0 ? (
-            <EmptyState message="Sin entregas registradas" icon={<History size={32} />} />
-          ) : (
-            <>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs text-slate-500 uppercase">
-                      <th className="px-4 py-2.5 font-medium">Fecha</th>
-                      <th className="px-4 py-2.5 font-medium">Trabajador</th>
-                      <th className="px-4 py-2.5 font-medium">Item</th>
-                      <th className="px-4 py-2.5 font-medium">Talla</th>
-                      <th className="px-4 py-2.5 font-medium text-center">Cant.</th>
-                      <th className="px-4 py-2.5 font-medium">Condición</th>
-                      <th className="px-4 py-2.5 font-medium text-center">QR</th>
-                      <th className="px-4 py-2.5 font-medium">Justificación</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {histPageItems.map((d) => (
-                      <tr key={d.id} className="border-b border-slate-100 hover:bg-slate-50">
-                        <td className="px-4 py-3 text-slate-600">{d.delivery_date}</td>
-                        <td className="px-4 py-3 font-medium text-slate-800">
-                          {workerNameMap.get(d.worker_rut) ?? d.worker_rut}
-                        </td>
-                        <td className="px-4 py-3 text-slate-600">
-                          {itemNameMap.get(d.item_id) ?? "—"}
-                        </td>
-                        <td className="px-4 py-3 text-slate-600">{d.size_label}</td>
-                        <td className="px-4 py-3 text-center text-slate-600">{d.quantity}</td>
-                        <td className="px-4 py-3">
-                          <Badge className="bg-blue-50 text-blue-700 border-blue-200">
-                            {d.condition}
-                          </Badge>
-                        </td>
-                        <td className="px-4 py-3 text-center">
-                          {d.confirmed_via_qr ? (
-                            <span
-                              title="Confirmado con QR"
-                              className="inline-flex items-center justify-center"
-                            >
-                              <CheckCircle2 size={16} className="text-emerald-600" />
-                            </span>
-                          ) : (
-                            <span
-                              title="Sin confirmacion QR"
-                              className="inline-flex items-center justify-center"
-                            >
-                              <AlertTriangle size={16} className="text-amber-500" />
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-4 py-3 text-slate-500 text-xs max-w-xs truncate">
-                          {d.justification}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              {histTotalPages > 1 && (
-                <div className="flex items-center justify-between px-5 py-3 border-t border-slate-100">
-                  <span className="text-xs text-slate-500">
-                    Página {histPage} de {histTotalPages} · {histTotal} registros
-                  </span>
-                  <div className="flex items-center gap-1">
-                    <button
-                      onClick={() => setHistPage(Math.max(1, histPage - 1))}
-                      disabled={histPage === 1}
-                      className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
-                    >
-                      <ChevronLeft size={16} />
-                    </button>
-                    <span className="px-3 text-xs font-medium text-slate-700">
-                      {histPage} / {histTotalPages}
-                    </span>
-                    <button
-                      onClick={() => setHistPage(Math.min(histTotalPages, histPage + 1))}
-                      disabled={histPage === histTotalPages}
-                      className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
-                    >
-                      <ChevronRight size={16} />
-                    </button>
-                  </div>
-                </div>
-              )}
-            </>
-          )}
-        </Card>
+        <HistoryTab
+          deliveries={deliveries}
+          itemNameMap={itemNameMap}
+          workerNameMap={workerNameMap}
+        />
       )}
 
       {tab === "returns" && (
-        <Card>
-          <CardHeader title="Devoluciones de EPP" subtitle={`${returns.length} registros`} />
-          {canReturn && (
-            <div className="flex justify-end mb-3">
-              <Button size="sm" onClick={() => openModal("return")}>
-                <ArrowUpFromLine size={15} /> Registrar Devolución
-              </Button>
-            </div>
-          )}
-          {returns.length === 0 ? (
-            <EmptyState
-              message="Sin devoluciones registradas"
-              icon={<ArrowUpFromLine size={32} />}
-            />
-          ) : (
-            <>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs text-slate-500 uppercase">
-                      <th className="px-4 py-2.5 font-medium">Fecha</th>
-                      <th className="px-4 py-2.5 font-medium">Trabajador</th>
-                      <th className="px-4 py-2.5 font-medium">Item</th>
-                      <th className="px-4 py-2.5 font-medium text-center">Cant.</th>
-                      <th className="px-4 py-2.5 font-medium">Condición</th>
-                      <th className="px-4 py-2.5 font-medium">Reingresado</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {retPageItems.map((r) => (
-                      <tr key={r.id} className="border-b border-slate-100 hover:bg-slate-50">
-                        <td className="px-4 py-3 text-slate-600">{r.return_date}</td>
-                        <td className="px-4 py-3 font-medium text-slate-800">
-                          {workerNameMap.get(r.worker_rut) ?? r.worker_rut}
-                        </td>
-                        <td className="px-4 py-3 text-slate-600">
-                          {itemNameMap.get(r.item_id) ?? "—"}
-                        </td>
-                        <td className="px-4 py-3 text-center text-slate-600">{r.quantity}</td>
-                        <td className="px-4 py-3">
-                          <Badge
-                            className={
-                              r.return_condition === "Bueno"
-                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                : r.return_condition === "Perdido"
-                                  ? "bg-red-50 text-red-700 border-red-200"
-                                  : "bg-amber-50 text-amber-700 border-amber-200"
-                            }
-                          >
-                            {r.return_condition}
-                          </Badge>
-                        </td>
-                        <td className="px-4 py-3 text-slate-600">{r.restocked ? "Sí" : "No"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              {retTotalPages > 1 && (
-                <div className="flex items-center justify-between px-5 py-3 border-t border-slate-100">
-                  <span className="text-xs text-slate-500">
-                    Página {retPage} de {retTotalPages} · {retTotal} registros
-                  </span>
-                  <div className="flex items-center gap-1">
-                    <button
-                      onClick={() => setRetPage(Math.max(1, retPage - 1))}
-                      disabled={retPage === 1}
-                      className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
-                    >
-                      <ChevronLeft size={16} />
-                    </button>
-                    <span className="px-3 text-xs font-medium text-slate-700">
-                      {retPage} / {retTotalPages}
-                    </span>
-                    <button
-                      onClick={() => setRetPage(Math.min(retTotalPages, retPage + 1))}
-                      disabled={retPage === retTotalPages}
-                      className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
-                    >
-                      <ChevronRight size={16} />
-                    </button>
-                  </div>
-                </div>
-              )}
-            </>
-          )}
-        </Card>
+        <ReturnsTab
+          returns={returns}
+          canReturn={canReturn}
+          itemNameMap={itemNameMap}
+          workerNameMap={workerNameMap}
+          onRegisterReturn={() => openModal("return")}
+        />
       )}
 
       {tab === "terrain" && (
