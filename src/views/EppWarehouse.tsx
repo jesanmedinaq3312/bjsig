@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import {
   Plus,
   Package,
@@ -40,6 +40,7 @@ import {
 import { EppModal } from "./epp-warehouse/EppModal";
 import { QuickDeliverForm } from "./epp-warehouse/QuickDeliverForm";
 import { TerrainEppTab } from "./epp-warehouse/TerrainEppTab";
+import { useEppWarehouseData } from "./epp-warehouse/useEppWarehouseData";
 
 export function EppWarehouseView({
   data,
@@ -60,11 +61,7 @@ export function EppWarehouseView({
   const isBodeguero =
     !unrestricted && (canDeliver || canReturn) && !canManageItems && !canManageStock;
   const [tab, setTab] = useState<Tab>("stock");
-  const [items, setItems] = useState<EppItem[]>([]);
-  const [stock, setStock] = useState<EppStock[]>([]);
-  const [deliveries, setDeliveries] = useState<EppDelivery[]>([]);
-  const [returns, setReturns] = useState<EppReturn[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { items, stock, deliveries, returns, loading, loadAll } = useEppWarehouseData();
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<ModalMode>("item");
@@ -72,55 +69,6 @@ export function EppWarehouseView({
   const [delivering, setDelivering] = useState(false);
   const toast = useToast();
   const { confirm } = useConfirm();
-
-  async function loadAll() {
-    setLoading(true);
-    try {
-      const [itemsRes, stockRes, delRes, retRes] = await Promise.all([
-        supabase.from("epp_items").select("*").order("name"),
-        supabase.from("epp_stock").select("*").order("size_label"),
-        supabase
-          .from("epp_deliveries")
-          .select("*")
-          .order("delivery_date", { ascending: false })
-          .limit(200),
-        supabase
-          .from("epp_returns")
-          .select("*")
-          .order("return_date", { ascending: false })
-          .limit(200),
-      ]);
-      if (itemsRes.data) setItems(itemsRes.data as EppItem[]);
-      if (stockRes.data) setStock(stockRes.data as EppStock[]);
-      if (delRes.data) setDeliveries(delRes.data as EppDelivery[]);
-      if (retRes.data) setReturns(retRes.data as EppReturn[]);
-      const queryErrors = [itemsRes.error, stockRes.error, delRes.error, retRes.error].filter(
-        Boolean,
-      );
-      if (queryErrors.length > 0) {
-        const permissionDenied = queryErrors.some((error) =>
-          /permission denied|row-level security/i.test(error?.message ?? ""),
-        );
-        toast.warning(
-          permissionDenied ? "Permisos EPP pendientes" : "Carga EPP parcial",
-          permissionDenied
-            ? "Aplica la migración 20260918_0001_worker_portal_preview_and_epp_rls.sql en Supabase para habilitar el tenant activo."
-            : queryErrors
-                .map((error) => error?.message)
-                .filter(Boolean)
-                .join(" · "),
-        );
-      }
-    } catch (e) {
-      toast.error("Error al cargar", (e as Error).message);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    void loadAll();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- reviewed dependency set; unstable callback recreation is intentional to avoid loops
 
   const itemNameMap = useMemo(() => new Map(items.map((i) => [i.id, i.name])), [items]);
   const workerNameMap = useMemo(() => new Map(workers.map((w) => [w.rut, w.full_name])), [workers]);
