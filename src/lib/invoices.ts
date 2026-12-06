@@ -2,6 +2,7 @@ import { supabase } from "./supabase";
 import { fetchActiveTenantId } from "./tenant";
 
 const INVOICE_BUCKET = "treasury-invoices";
+const SIGNED_URL_TTL_SECONDS = 60 * 60;
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 const ALLOWED_TYPES = ["application/pdf", "image/png", "image/jpeg"];
 const ALLOWED_EXTENSIONS = ["pdf", "png", "jpg", "jpeg"];
@@ -45,7 +46,7 @@ export async function uploadInvoiceFile(file: File, txId: string): Promise<strin
 export async function getInvoiceSignedUrl(path: string): Promise<string> {
   const { data, error } = await supabase.storage
     .from(INVOICE_BUCKET)
-    .createSignedUrl(path, 60 * 60 * 24 * 7); // 7 days
+    .createSignedUrl(path, SIGNED_URL_TTL_SECONDS);
   if (error) throw new Error(error.message);
   return data.signedUrl;
 }
