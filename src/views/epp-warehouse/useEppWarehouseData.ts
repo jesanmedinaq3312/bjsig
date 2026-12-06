@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useToast } from "@/components/Toast";
 import { supabase } from "@/lib/supabase";
 import type { EppDelivery, EppItem, EppReturn, EppStock } from "./types";
@@ -11,7 +11,7 @@ export function useEppWarehouseData() {
   const [loading, setLoading] = useState(true);
   const toast = useToast();
 
-  const loadAll = useCallback(async () => {
+  async function loadAll() {
     setLoading(true);
     try {
       const [itemsRes, stockRes, delRes, retRes] = await Promise.all([
@@ -54,11 +54,11 @@ export function useEppWarehouseData() {
     } finally {
       setLoading(false);
     }
-  }, [toast]);
+  }
 
   useEffect(() => {
     void loadAll();
-  }, [loadAll]);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- load once on mount; refreshes are explicit
 
   return { items, stock, deliveries, returns, loading, loadAll };
 }
