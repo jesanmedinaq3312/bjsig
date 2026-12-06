@@ -84,6 +84,10 @@ function PhotoAvatar({
         <img
           src={photoSrc}
           alt={worker.full_name}
+          loading="lazy"
+          decoding="async"
+          width={36}
+          height={36}
           onError={() => setAvatarFailed(true)}
           className="w-9 h-9 rounded-full object-cover border border-slate-200 bg-slate-100"
         />

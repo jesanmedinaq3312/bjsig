@@ -76,6 +76,9 @@ export function CompanyPublicLanding({ slug }: { slug: string }) {
             src={company.heroImageUrl}
             alt=""
             aria-hidden="true"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
             className="absolute inset-0 h-full w-full object-cover"
             onError={(event) => {
               event.currentTarget.hidden = true;
