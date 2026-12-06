@@ -24,31 +24,21 @@ export function ParallaxImage({
   ...props
 }: ParallaxImageProps) {
   const [enabled, setEnabled] = useState(false);
-  const [idleSway, setIdleSway] = useState(false);
   const frameRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
+    const frame = frameRef.current;
     const desktopMotion = window.matchMedia?.(
       "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
     );
-    if (!desktopMotion) return;
-    const updateIdleSway = () => setIdleSway(desktopMotion.matches);
-    updateIdleSway();
-    desktopMotion.addEventListener("change", updateIdleSway);
-    return () => desktopMotion.removeEventListener("change", updateIdleSway);
-  }, []);
-
-  useEffect(() => {
-    const frame = frameRef.current;
-    if (!interactive || !frame) return;
-    const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (!interactive || !frame || !desktopMotion?.matches) return;
     let animationFrame = 0;
     const reset = () => {
       frame.style.setProperty("--parallax-x", "0");
       frame.style.setProperty("--parallax-y", "0");
     };
     const move = (event: PointerEvent) => {
-      if (media?.matches) return;
+      if (!desktopMotion.matches) return;
       const bounds = frame.getBoundingClientRect();
       if (!bounds.width || !bounds.height) return;
       frame.style.setProperty(
@@ -61,7 +51,7 @@ export function ParallaxImage({
       );
     };
     const scroll = () => {
-      if (media?.matches || animationFrame) return;
+      if (!desktopMotion.matches || animationFrame) return;
       animationFrame = window.requestAnimationFrame(() => {
         animationFrame = 0;
         const bounds = frame.getBoundingClientRect();
@@ -77,29 +67,33 @@ export function ParallaxImage({
       });
     };
     const preferenceChanged = () => {
-      if (media?.matches) reset();
+      if (!desktopMotion.matches) reset();
     };
     frame.addEventListener("pointermove", move);
     frame.addEventListener("pointerleave", reset);
     window.addEventListener("scroll", scroll, { passive: true });
-    media?.addEventListener("change", preferenceChanged);
+    desktopMotion.addEventListener("change", preferenceChanged);
     return () => {
       window.cancelAnimationFrame(animationFrame);
       frame.removeEventListener("pointermove", move);
       frame.removeEventListener("pointerleave", reset);
       window.removeEventListener("scroll", scroll);
-      media?.removeEventListener("change", preferenceChanged);
+      desktopMotion.removeEventListener("change", preferenceChanged);
     };
   }, [interactive]);
 
   useEffect(() => {
-    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const desktopMotion = window.matchMedia?.(
+      "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+    );
+    if (!desktopMotion) return;
     let cancelled = false;
     const start = () => {
+      if (!desktopMotion.matches) return;
       void loadDefinition().then(() => {
         if (
           !cancelled &&
-          !reduceMotion?.matches &&
+          desktopMotion.matches &&
           window.customElements?.get("img-auto-parallax")
         ) {
           setEnabled(true);
@@ -108,17 +102,17 @@ export function ParallaxImage({
     };
 
     const preferenceChanged = () => {
-      if (reduceMotion?.matches) setEnabled(false);
+      if (!desktopMotion.matches) setEnabled(false);
       else start();
     };
-    reduceMotion?.addEventListener("change", preferenceChanged);
+    desktopMotion.addEventListener("change", preferenceChanged);
     const timeoutId = globalThis.setTimeout(() => {
-      if (!reduceMotion?.matches) start();
+      start();
     }, 350);
     return () => {
       cancelled = true;
       globalThis.clearTimeout(timeoutId);
-      reduceMotion?.removeEventListener("change", preferenceChanged);
+      desktopMotion.removeEventListener("change", preferenceChanged);
     };
   }, []);
 
@@ -139,7 +133,7 @@ export function ParallaxImage({
           ...(interactive
             ? {
                 trigger: "both",
-                idle: idleSway ? "sway" : "none",
+                idle: "sway",
                 strength: 0.025,
                 smoothing: 180,
                 model: "fastdepth",
