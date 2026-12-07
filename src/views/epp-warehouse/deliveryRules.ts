@@ -19,7 +19,10 @@ export function assertDeliveryInput(form: DeliverForm, qr: QrData): void {
   if (!Number.isInteger(form.quantity) || form.quantity <= 0) {
     throw new Error("La cantidad a entregar debe ser un número entero mayor que cero.");
   }
-  if (qr.confirmed_via_qr && (!qr.confirmed_scan_rut || normalizeRut(qr.confirmed_scan_rut) !== rut)) {
+  if (
+    qr.confirmed_via_qr &&
+    (!qr.confirmed_scan_rut || normalizeRut(qr.confirmed_scan_rut) !== rut)
+  ) {
     throw new Error(
       "El QR no corresponde al trabajador seleccionado. Verifica la identidad e intenta nuevamente.",
     );
@@ -36,7 +39,8 @@ export function findDeliveryBlock(
 ): { title: string; message: string } | null {
   const rut = normalizeRut(form.worker_rut);
   const stockRow = stock.find(
-    (s) => s.item_id === form.item_id && normalizeSize(s.size_label) === normalizeSize(form.size_label),
+    (s) =>
+      s.item_id === form.item_id && normalizeSize(s.size_label) === normalizeSize(form.size_label),
   );
   if (stockRow && stockRow.quantity < form.quantity) {
     return {

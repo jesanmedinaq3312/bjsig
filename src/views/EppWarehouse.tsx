@@ -86,7 +86,11 @@ export function EppWarehouseView({
       )}
 
       {tab === "history" && (
-        <HistoryTab deliveries={deliveries} itemNameMap={itemNameMap} workerNameMap={workerNameMap} />
+        <HistoryTab
+          deliveries={deliveries}
+          itemNameMap={itemNameMap}
+          workerNameMap={workerNameMap}
+        />
       )}
 
       {tab === "returns" && (
@@ -100,7 +104,11 @@ export function EppWarehouseView({
       )}
 
       {tab === "terrain" && (
-        <TerrainEppTab data={data} canDeliver={perms.canDeliver} canDeleteEpp={perms.canDeleteEpp} />
+        <TerrainEppTab
+          data={data}
+          canDeliver={perms.canDeliver}
+          canDeleteEpp={perms.canDeleteEpp}
+        />
       )}
 
       {modalMode && (

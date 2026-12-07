@@ -159,7 +159,11 @@ export function useEppActions({
     try {
       const delivery = deliveries.find((d) => d.id === form.delivery_id);
       if (!delivery) throw new Error("Entrega no encontrada");
-      if (!Number.isInteger(form.quantity) || form.quantity <= 0 || form.quantity > delivery.quantity) {
+      if (
+        !Number.isInteger(form.quantity) ||
+        form.quantity <= 0 ||
+        form.quantity > delivery.quantity
+      ) {
         throw new Error(
           "La cantidad devuelta debe ser un número entero mayor que cero y no superar la cantidad entregada.",
         );
