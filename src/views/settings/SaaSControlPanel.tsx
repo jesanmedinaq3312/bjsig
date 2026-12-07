@@ -44,7 +44,6 @@ import {
 } from "lucide-react";
 import { Button, Modal, Select, Spinner } from "@/components/ui";
 import { Switch } from "@/components/ui/switch";
-import { isFirstPartyImageUrl } from "@/components/IdentityAvatar";
 import { SlidingNumber } from "@/components/animate-ui/primitives/texts/sliding-number";
 import { supabase } from "@/lib/supabase";
 import {
@@ -73,6 +72,38 @@ import { PublicLandingSettingsEditor } from "./PublicLandingSettingsEditor";
 import { HeroImagesEditor } from "./HeroImagesEditor";
 import { SaasLandingEditor } from "@/components/saas/SaasLandingEditor";
 import { filterDashboardStorage, getPriorityDashboardRows } from "@/lib/adminDashboard.functions";
+import type {
+  CarteraForm,
+  OperationalEvent,
+  Plan,
+  SaasBillingNotice,
+  SaasInternalNotification,
+  SaasOnboardingDelivery,
+  SaasOnboardingProfile,
+  SaasTenantContract,
+  TenantBranding,
+  TenantOverview,
+  TenantStorageUsage,
+} from "./saas-control-panel/types";
+import {
+  CompanyIdentityAvatar,
+  TenantAvatar,
+} from "./saas-control-panel/components/IdentityAvatars";
+import {
+  FALLBACK_PLANS,
+  FEATURE_LABELS,
+  billingNoticeStatusPresentation,
+  formatBytes,
+  formatClp,
+  formatShortDate,
+  formatUsageLabel,
+  getBrandingPreviewColor,
+  isPersistedPlanId,
+  normalizeFeatureKeys,
+  statusTone,
+  tenantLifecycleLabel,
+  tenantLifecycleTone,
+} from "./saas-control-panel/lib/formatters";
 
 const WorkerPortal = lazy(() =>
   import("@/views/WorkerPortal").then((module) => ({
@@ -82,144 +113,6 @@ const WorkerPortal = lazy(() =>
 const LogsView = lazy(() =>
   import("@/views/Logs").then((module) => ({ default: module.LogsView })),
 );
-
-interface TenantOverview {
-  tenant_id: string;
-  tenant_name: string;
-  tenant_slug: string;
-  tenant_active: boolean;
-  tenant_status: "pendiente" | "activa" | "suspendida" | "cortada" | string | null;
-  tenant_type: "company" | "branch" | null;
-  parent_tenant_id: string | null;
-  branch_manager_name: string | null;
-  branch_manager_worker_id: string | null;
-  plan_code: string | null;
-  plan_name: string | null;
-  subscription_status: string | null;
-  isolation_mode: string | null;
-  deployment_status: string | null;
-  max_users: number | null;
-  member_count: number;
-}
-interface TenantStorageUsage {
-  tenant_id: string;
-  usage_date: string;
-  records_count: number | null;
-  files_count: number | null;
-  storage_bytes: number | null;
-  plan_storage_limit_bytes: number | null;
-  usage_breakdown?: Record<string, { records: number; bytes: number }> | null;
-}
-interface Plan {
-  id: string;
-  code: string;
-  name: string;
-  description: string | null;
-  max_users: number | null;
-  storage_limit_bytes?: number | null;
-  feature_keys: Record<string, boolean>;
-}
-interface CarteraForm {
-  id?: string;
-  tenant_id: string;
-  payment_status: string;
-  next_payment_date: string;
-  monthly_amount: string;
-  iva_amount: string;
-  notes: string;
-  company_rut: string;
-  legal_representative_name: string;
-  legal_representative_rut: string;
-  billing_email: string;
-  billing_phone: string;
-  billing_address: string;
-  payment_day: string;
-}
-
-interface SaasBillingNotice {
-  id: string;
-  tenant_id: string;
-  account_id: string | null;
-  folio: string;
-  period_start: string;
-  period_end: string;
-  issue_date: string;
-  due_date: string;
-  status: "draft" | "pending" | "paid" | "overdue" | "cancelled" | string;
-  description: string;
-  net_amount: number;
-  tax_rate: number;
-  tax_amount: number;
-  total_amount: number;
-  recipient_name: string | null;
-  recipient_rut: string | null;
-  recipient_email: string | null;
-  notes: string | null;
-  pdf_generated_at: string | null;
-  metadata: Record<string, unknown> | null;
-  created_at: string;
-}
-
-interface SaasInternalNotification {
-  id: string;
-  tenant_id: string;
-  template_key: string;
-  title: string;
-  message: string;
-  priority: string;
-  created_at: string;
-  read_at: string | null;
-}
-
-interface SaasTenantContract {
-  id: string;
-  tenant_id: string;
-  title: string;
-  contract_url: string;
-  status: "draft" | "active" | "expired" | "cancelled" | string;
-  counterparty_name: string | null;
-  counterparty_rut: string | null;
-  signed_at: string | null;
-  expires_at: string | null;
-  notes: string | null;
-}
-
-interface SaasOnboardingProfile {
-  tenant_id: string;
-  contact_name: string | null;
-  primary_email: string | null;
-  alternate_email: string | null;
-  access_path: string | null;
-  help_path: string | null;
-  manual_url: string | null;
-  support_email: string | null;
-  support_phone: string | null;
-  support_whatsapp: string | null;
-  support_hours: string | null;
-  support_url: string | null;
-  provider_legal_name: string | null;
-  provider_rut: string | null;
-  bank_name: string | null;
-  account_type: string | null;
-  account_number: string | null;
-  account_holder: string | null;
-  account_holder_rut: string | null;
-  billing_email: string | null;
-  billing_legal_notice: string | null;
-}
-
-interface SaasOnboardingDelivery {
-  id: string;
-  tenant_id: string;
-  recipient_name: string | null;
-  recipient_email: string;
-  subject: string;
-  status: "draft" | "queued" | "sent" | "failed" | string;
-  provider: string | null;
-  error_message: string | null;
-  sent_at: string | null;
-  created_at: string;
-}
 
 const CARTERA_COLUMNS =
   "id, tenant_id, payment_status, next_payment_date, monthly_amount, iva_amount, notes, company_rut, legal_representative_name, legal_representative_rut, billing_email, billing_phone, billing_address, payment_day";
@@ -233,268 +126,6 @@ const ONBOARDING_PROFILE_COLUMNS =
   "tenant_id, contact_name, primary_email, alternate_email, access_path, help_path, manual_url, support_email, support_phone, support_whatsapp, support_hours, support_url, provider_legal_name, provider_rut, bank_name, account_type, account_number, account_holder, account_holder_rut, billing_email, billing_legal_notice";
 const ONBOARDING_DELIVERY_COLUMNS =
   "id, tenant_id, recipient_name, recipient_email, subject, status, provider, error_message, sent_at, created_at";
-
-interface OperationalEvent {
-  action: string;
-  entity: string | null;
-  entity_label: string | null;
-  details: Record<string, unknown> | null;
-  created_at: string;
-  tenant_id: string | null;
-}
-
-interface TenantBranding {
-  tenant_id: string;
-  tenant_name: string;
-  company_name: string;
-  logo_url: string;
-  color_theme: string;
-  glass_opacity: string;
-  visual_assets: {
-    favicon_url?: string;
-    header_image_url?: string;
-    hero_image_url?: string;
-    hero_opacity?: number;
-    navigation?: {
-      layout?: "sidebar" | "bottom";
-      opacity?: number;
-    };
-    icon_urls?: {
-      brand?: string;
-      hero?: string;
-      feature?: string;
-      cta?: string;
-    };
-    landing?: {
-      hero_title?: string;
-      hero_description?: string;
-      cta_label?: string;
-    };
-  };
-  landing_enabled?: boolean;
-  landing_cta_label?: string;
-}
-
-const FEATURE_LABELS: Record<string, string> = {
-  dashboard: "Dashboard",
-  workers: "Trabajadores",
-  incidents: "Incidentes",
-  trainings: "Capacitaciones",
-  shifts: "Turnos",
-  calendar: "Calendario",
-  docs: "Documentación",
-  clouddocs: "Documentos nube",
-  indicators: "Indicadores",
-  iso: "Auditoría ISO",
-  performance: "Desempeño",
-  vacations: "Vacaciones",
-  eppwarehouse: "Bodega EPP",
-  communications: "Comunicaciones",
-  treasury: "Tesorería",
-  commercial: "Comercial",
-  payroll: "Nómina",
-  medicallicenses: "Licencias médicas",
-  extendedfinance: "Finanzas extendidas",
-  gdpr: "Privacidad y GDPR",
-  terrain: "Control diario de terreno",
-  departments: "Departamentos",
-  organigrama: "Organigrama",
-  finiquitos: "Finiquitos",
-  securitytalks: "Charlas de seguridad",
-  ipermatrix: "Matriz IPER",
-  compliancedocs: "Cumplimiento",
-  harassmentreports: "Canal de denuncias",
-  securitybreaches: "Brechas de seguridad",
-};
-const BRANDING_PREVIEW_COLORS: Record<string, string> = {
-  blue: "#2563eb",
-  cyan: "#0891b2",
-  indigo: "#4f46e5",
-  amber: "#d97706",
-  orange: "#ea580c",
-  emerald: "#059669",
-  violet: "#7c3aed",
-  green: "#16a34a",
-  rose: "#e11d48",
-};
-function getBrandingPreviewColor(theme: string): string {
-  return /^#[\da-f]{6}$/i.test(theme)
-    ? theme
-    : (BRANDING_PREVIEW_COLORS[theme] ?? BRANDING_PREVIEW_COLORS.blue);
-}
-function normalizeFeatureKeys(
-  value: Record<string, boolean> | null | undefined,
-): Record<string, boolean> {
-  const normalized: Record<string, boolean> = {};
-  for (const [key, enabled] of Object.entries(value ?? {})) {
-    normalized[key] = enabled;
-    if (key.startsWith("can_view_")) normalized[key.slice("can_view_".length)] = enabled;
-  }
-  if (normalized.finance !== undefined && normalized.extendedfinance === undefined)
-    normalized.extendedfinance = normalized.finance;
-  return normalized;
-}
-const FALLBACK_PLAN_FEATURES: Record<string, string[]> = {
-  basico: ["dashboard", "workers", "incidents", "trainings", "calendar", "docs", "indicators"],
-  profesional: [
-    "dashboard",
-    "workers",
-    "incidents",
-    "trainings",
-    "shifts",
-    "calendar",
-    "docs",
-    "clouddocs",
-    "indicators",
-    "iso",
-    "performance",
-    "vacations",
-    "eppwarehouse",
-    "communications",
-    "gdpr",
-  ],
-  enterprise: Object.keys(FEATURE_LABELS),
-};
-const FALLBACK_PLANS: Plan[] = Object.entries(FALLBACK_PLAN_FEATURES).map(([code, keys]) => ({
-  id: `fallback-${code}`,
-  code,
-  name: code === "basico" ? "Básico" : code === "profesional" ? "Profesional" : "Enterprise",
-  description:
-    "Recomendación de vista previa; RLS y la configuración persistida siguen siendo la autoridad.",
-  max_users: code === "basico" ? 10 : null,
-  feature_keys: Object.fromEntries(keys.map((key) => [key, true])),
-}));
-
-const isPersistedPlanId = (value: string): boolean =>
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
-
-function statusTone(status: string | null) {
-  if (status === "healthy" || status === "active" || status === "activa")
-    return "bg-emerald-50 text-emerald-700 ring-emerald-200";
-  if (status === "planned" || status === "trial" || status === "provisioning")
-    return "bg-amber-50 text-amber-700 ring-amber-200";
-  if (status === "failed" || status === "degraded" || status === "stopped")
-    return "bg-red-50 text-red-700 ring-red-200";
-  return "bg-slate-100 text-slate-600 ring-slate-200";
-}
-
-function tenantLifecycleLabel(status: TenantOverview["tenant_status"]): string {
-  if (status === "suspendida") return "Suspendida";
-  if (status === "cortada") return "Archivada";
-  if (status === "pendiente") return "Pendiente";
-  return "Activa";
-}
-
-function tenantLifecycleTone(status: TenantOverview["tenant_status"]): string {
-  if (status === "suspendida") return "bg-amber-50 text-amber-700 ring-amber-200";
-  if (status === "cortada") return "bg-slate-100 text-slate-600 ring-slate-300";
-  if (status === "pendiente") return "bg-blue-50 text-blue-700 ring-blue-200";
-  return "bg-emerald-50 text-emerald-700 ring-emerald-200";
-}
-
-function formatClp(value: number): string {
-  return new Intl.NumberFormat("es-CL", {
-    style: "currency",
-    currency: "CLP",
-    maximumFractionDigits: 0,
-  }).format(value || 0);
-}
-
-function formatShortDate(value: string | null | undefined): string {
-  if (!value) return "Sin fecha";
-  return new Intl.DateTimeFormat("es-CL", { day: "2-digit", month: "short" }).format(
-    new Date(`${value}T12:00:00`),
-  );
-}
-
-function billingNoticeStatusPresentation(status: string): { label: string; className: string } {
-  if (status === "paid") return { label: "Pagado", className: "bg-emerald-50 text-emerald-700" };
-  if (status === "overdue") return { label: "Vencido", className: "bg-red-50 text-red-700" };
-  if (status === "draft") return { label: "Borrador", className: "bg-slate-100 text-slate-600" };
-  if (status === "cancelled") return { label: "Anulado", className: "bg-slate-100 text-slate-500" };
-  return { label: "Pendiente", className: "bg-amber-50 text-amber-700" };
-}
-
-function formatBytes(value: number | null | undefined): string {
-  const bytes = Number(value ?? 0);
-  if (!bytes) return "0 B";
-  const units = ["B", "KB", "MB", "GB", "TB"];
-  const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
-  return `${(bytes / 1024 ** index).toFixed(index ? 1 : 0)} ${units[index]}`;
-}
-
-function formatUsageLabel(tableName: string): string {
-  const labels: Record<string, string> = {
-    workers: "Trabajadores",
-    departments: "Departamentos",
-    daily_shifts: "Turnos diarios",
-    incidents_ds44: "Incidentes",
-    worker_documents: "Documentos de trabajadores",
-    payroll_items: "Ítems de nómina",
-    payroll_periods: "Períodos de nómina",
-    training_attendance: "Asistencia a capacitaciones",
-    activity_logs: "Auditoría",
-    data_consent: "Consentimientos",
-    vacation_balances: "Saldos de vacaciones",
-  };
-  return labels[tableName] ?? tableName.replaceAll("_", " ");
-}
-
-function CompanyIdentityAvatar({
-  name,
-  logoUrl,
-  size = 48,
-}: {
-  name: string;
-  logoUrl?: string | null;
-  size?: number;
-}) {
-  const [failed, setFailed] = useState(false);
-  const logo = isFirstPartyImageUrl(logoUrl) ? logoUrl!.trim() : null;
-  const initials =
-    name
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((word) => word[0])
-      .join("")
-      .toUpperCase() || "E";
-  return (
-    <div
-      className="flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-blue-100 bg-gradient-to-br from-blue-600 to-cyan-500 font-black text-white shadow-sm"
-      style={{ width: size, height: size }}
-    >
-      {logo && !failed ? (
-        <img
-          src={logo}
-          alt={`Avatar de ${name}`}
-          className="h-full w-full object-cover bg-white"
-          onError={() => setFailed(true)}
-        />
-      ) : (
-        <span className="text-xs tracking-tight">{initials}</span>
-      )}
-    </div>
-  );
-}
-
-function TenantAvatar({
-  tenant,
-  branding,
-  size = 48,
-}: {
-  tenant: TenantOverview;
-  branding: TenantBranding[];
-  size?: number;
-}) {
-  return (
-    <CompanyIdentityAvatar
-      name={tenant.tenant_name}
-      logoUrl={branding.find((item) => item.tenant_id === tenant.tenant_id)?.logo_url}
-      size={size}
-    />
-  );
-}
 
 export function SaaSControlPanel() {
   const { confirm } = useConfirm();
