@@ -6,9 +6,9 @@
 - [x] Aviso compacto sin superposición sobre el contenido móvil.
 - [x] Vista demostrativa sin recortes en 320 px y barra superior en una línea a 1024 px.
 - [x] Repetir verificaciones finales: ocho tamaños, fotos, controles, 79 pruebas y lint.
-- [x] Publicar el avance en la rama del PR #7 hacia `main`; pendiente de revisión y fusión.
+- [x] Publicar el avance en el PR #7; fusionado en `main`. Siguen pendientes los checks autenticados/RLS de Iteración 4.
 
-**Actualizado:** 28 de noviembre de 2026. **Ámbito:** código local, migraciones versionadas y verificaciones históricas de catálogo del único proyecto Supabase asociado a `main` (`BJSIG`); el conector actual no permite confirmar el estado remoto. No constituye una auditoría legal ni una validación completa con identidades sintéticas.
+**Actualizado:** 9 de diciembre de 2026. **Ámbito:** código local, migraciones versionadas y verificaciones históricas de catálogo del único proyecto Supabase asociado a `main` (`BJSIG`); esta revisión de checks no consultó ni modificó Supabase remoto. No constituye una auditoría legal ni una validación completa con identidades sintéticas.
 
 ## Iteración activa — 4. Autorización Dev Team, evidencia remota y pruebas multi-tenant
 
@@ -28,27 +28,25 @@
 
 **Criterio de cierre:** contrato de producto aprobado, inventario local/remoto con diferencias explicadas, matriz de acceso revisada, pruebas aisladas reproducibles y plan de despliegue/rollback presentado. La iteración no se marcará cerrada por tener sólo cambios de frontend o por una lectura superficial del catálogo.
 
-### Avance actual — 27 de noviembre de 2026
+### Revisión de CI y avance actual — 9 de diciembre de 2026
 
-**Estado del cambio:** el avance está en el [PR #7](https://github.com/jesanmedinaq3312/bjsig/pull/7), rama `fix/iteration4-preview-shift-read-boundary`; el commit inicial de implementación es `ebea7d9`. El `checks` de ese commit pasó; `tenant-e2e` y `tenant-rls-catalog` aparecieron `SKIPPED`. Esta actualización documental volverá a disparar CI. El PR continúa abierto y no forma parte de `main` hasta que obtenga la revisión requerida y se fusione.
+**Estado del cambio:** el [PR #7](https://github.com/jesanmedinaq3312/bjsig/pull/7) está fusionado. La política de lectura de asignaciones está versionada en `main` como `supabase/migrations/20261201221403_iteration4_shift_assignment_worker_read.sql`. Esta revisión no la aplicó ni la probó contra Supabase.
 
-**Alcance incluido:** (1) migración aditiva, todavía local al PR, que limita la lectura de `shift_assignments` del rol `worker` a su propio RUT normalizado en el tenant actual, preservando el alcance tenant-scoped existente de roles no-worker; (2) preview del portal en modo de sólo lectura para solicitudes, denuncias y confirmaciones de comunicaciones, con el modo explícito aunque el correo esté vacío; (3) pruebas de regresión y documentación del contrato y del seguimiento de Iteración 4.
+**Estado de CI:** el run más reciente de `main` consultado, [47870448542](https://github.com/jesanmedinaq3312/bjsig/actions/runs/47870448542), sobre `683e612`, pasó `checks` y `public-e2e`; `tenant-e2e` y `tenant-rls-catalog` terminaron `SKIPPED` sin pasos. En `.github/workflows/ci.yml`, cada job está condicionado a una variable de repositorio igual a la cadena `true`. La integración GitHub devolvió HTTP 403 al consultar variables y nombres de secretos, por lo que no se puede distinguir si cada variable está ausente o tiene otro valor.
 
-**Verificación disponible:** localmente pasaron `tsc --noEmit`, `eslint .`, Vitest (25 archivos/82 pruebas), Prettier para TS/TSX editados, `vite build` y `bun audit --production` (523 paquetes, sin vulnerabilidades en este checkout). Estas pruebas no ejecutan RLS contra Postgres, no cubren las identidades de staging y no sustituyen los jobs omitidos.
+**Hallazgos:** `tenant-e2e` sólo cubre navegación de administradores/developers y no prueba lectura de asignaciones por un worker. `tenant-rls-catalog` sólo comprueba que RLS esté habilitado en tablas públicas con `tenant_id`, no la definición ni el comportamiento de sus policies. Además, el workflow invoca directamente `scripts/audit-tenant-rls.sh`, cuyo modo versionado es `100644`; hay que corregir la invocación o el permiso antes de habilitar el job.
 
-**Fuera de alcance / no validado:** la migración no está aplicada a Supabase; no se confirmó staging; siguen pendientes RPC de plataforma y el ciclo seguro de provisión superadmin; el RUT/correo del preview continúa en parámetros URL. La Iteración 4 permanece abierta y no autoriza por sí sola despliegue ni publicación a producción.
+**Límites de esta revisión:** no hay staging confirmado ni cuentas sintéticas disponibles; este entorno no tiene Bun, Docker, Supabase CLI ni `psql`. Por eso no se ejecutaron pruebas runtime. No se consultó Supabase remoto ni se usó `service_role`.
 
 **Próximos pasos:**
-1. Completar revisión del PR #7 y fusionarlo sólo tras la aprobación requerida; no se hará bypass de la protección de `main`.
-2. Antes de aplicar la migración, disponer de staging aislado y probar con sesiones sintéticas: trabajador ve su asignación, no ve la de otro trabajador ni las de otro tenant; rol operativo conserva su alcance esperado; comprobar rollback.
-3. Configurar y ejecutar los jobs E2E autenticado y catálogo/RLS contra staging, con secretos QA separados y sin usar `service_role` como actor de RLS.
-4. Abordar en cambios separados el scope de RPC/plataforma y la eliminación de PII de la query del preview; registrar impacto y pruebas antes de solicitar revisión.
+1. Corregir el modo de ejecución de `scripts/audit-tenant-rls.sh` o invocarlo con `bash`, y agregar una protección efectiva que impida apuntarlo a producción.
+2. Preparar staging desechable con dos tenants, dos workers y usuarios operativos sintéticos; configurar allí las variables/secrets QA que exige CI, sin compartir valores secretos en el chat.
+3. Añadir un escenario E2E autenticado para lectura propia, otro worker del mismo tenant y otro tenant; mantener pruebas del rol operativo.
+4. Ampliar el chequeo de catálogo para revisar las policies relevantes y ejecutar pruebas conductuales como sesiones autenticadas, no como `service_role`.
 
 ### Instrucción directa para el próximo agente
 
-Continúa desde el [PR #7](https://github.com/jesanmedinaq3312/bjsig/pull/7): primero confirma su commit cabeza, estado de revisión y CI; no repitas los cambios ni las validaciones locales ya enumeradas arriba. La siguiente tarea prioritaria es diagnosticar por qué `tenant-e2e` y `tenant-rls-catalog` se omiten y dejar pruebas de autorización reproducibles para `supabase/migrations/20261127210000_iteration4_shift_assignment_worker_read.sql`. Valida con identidades y datos sintéticos que un `worker` lea su asignación, no la de otro trabajador del mismo tenant ni la de otro tenant, y que el rol operativo conserve su alcance tenant-scoped.
-
-Ejecuta esas pruebas sólo en una base local desechable o staging aislado, nunca en producción. No uses `service_role` como actor de RLS, no agregues/cambies secretos, no apliques la migración a Supabase remoto y no declares la puerta cerrada si los jobs siguen omitidos. Si falta base aislada, runtime o credenciales QA, documenta el prerrequisito exacto y detente antes de cualquier operación remota; pide únicamente lo que falte. Al terminar, registra evidencia real en el roadmap y en `DEV_TEAM_PROGRESS.md`, publica el trabajo en la rama del PR #7 y deja `main` y la fusión sujetos a la revisión obligatoria.
+Parte del `main` vigente, no de la rama del PR #7 ya fusionado. No repitas la inspección estática de este bloque. Prioriza corregir el modo de ejecución del script y preparar pruebas reproducibles para `supabase/migrations/20261201221403_iteration4_shift_assignment_worker_read.sql`; sólo después de disponer de staging aislado ejecuta los casos de worker propio, otro worker del mismo tenant, otro tenant y rol operativo. Si faltan staging o credenciales QA, documenta el prerrequisito exacto y detente antes de cualquier acceso remoto. No uses producción, no uses `service_role` como actor RLS y publica cualquier cambio futuro en una rama/PR nueva, sujeto a revisión.
 
 ## Iteración 5 — planificada: staging, validación runtime y despliegue controlado
 
