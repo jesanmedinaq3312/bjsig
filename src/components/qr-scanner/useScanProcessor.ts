@@ -9,6 +9,7 @@ import { isOnline } from "@/hooks/useOnlineStatus";
 import { getChileAttendanceTime } from "@/lib/chileAttendanceTime";
 import { normalizeRut } from "@/lib/rut";
 import { escapeHtml } from "@/lib/escapeHtml";
+import { parseAttendanceQrPayload } from "@/lib/attendanceQr";
 import type { Worker, QrScanType } from "@/lib/types";
 import type { AppData } from "@/hooks/useAppData";
 import { SCAN_COOLDOWN_MS, getScanTypeMeta } from "./constants";
@@ -117,18 +118,10 @@ export function useScanProcessor({
 
       if (processingRef.current) return;
 
-      let payload: { rut?: string; name?: string };
-      try {
-        payload = JSON.parse(decodedText);
-      } catch {
+      const payload = parseAttendanceQrPayload(decodedText);
+      if (!payload) {
         lastScanTimeRef.current = now;
         toast("error", "Codigo QR no valido", `Use una tarjeta QR de ${getCompanyName()}.`);
-        return;
-      }
-
-      if (!payload.rut) {
-        lastScanTimeRef.current = now;
-        toast("error", "QR sin RUT", "El codigo no contiene un RUT de trabajador.");
         return;
       }
 
