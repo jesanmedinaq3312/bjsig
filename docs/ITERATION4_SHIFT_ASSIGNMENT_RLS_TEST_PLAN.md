@@ -1,54 +1,54 @@
-# Plan de pruebas RLS para lectura de asignaciones worker
+# Plan local SQLite para el contrato de lectura de asignaciones worker
 
-**Estado:** diseñado; aún no ejecutado. No acredita que la migración esté aplicada ni que el aislamiento funcione en runtime.
+**Estado:** diseño de un modelo offline; aún no ejecutado. No acredita que la policy PostgreSQL esté aplicada ni que RLS funcione.
 
-## Alcance de la policy
+## Regla de costo y alcance
 
-La migración `supabase/migrations/20261201221403_iteration4_shift_assignment_worker_read.sql` añade una policy `RESTRICTIVE` de `SELECT` a `public.shift_assignments` para `authenticated`. Exige que `tenant_id` coincida con `current_tenant_id()`. Para el rol `worker`, también exige que `worker_rut` coincida con `current_worker_rut()` tras normalizar mayúsculas, puntos, espacios y guiones. Las policies restrictivas se combinan con las permisivas existentes. Por eso el acceso de otros roles depende también de la policy tenant-scoped permisiva vigente.
+El usuario no pagará Supabase. No intentar proyectos o branches que generen cargos ni mejorar el plan de la organización. La organización alcanzó su cuota gratuita; un proyecto nuevo fue rechazado y el usuario rechazó el branch cotizado a US$0,01344/hora. No se creó ningún recurso ni hubo cargos. Si la cuota bloquea staging, parar y usar el modelo local. El único proyecto existente, `BJSIG`, es producción y no se usa para pruebas.
 
-La migración no cambia escrituras ni filtra por estado activo. La UI podría aplicar filtros adicionales, pero éstos no sustituyen RLS. La policy no se considera validada hasta probarla con sesiones autenticadas sintéticas.
+SQLite puede servir como base temporal para un modelo de contrato con tenants, RUTs y asignaciones sintéticas. Sin embargo, SQLite no ejecuta PostgreSQL RLS, `CREATE POLICY`, las funciones `current_tenant_id()`/`current_worker_rut()` ni Supabase Auth/JWT. Estos casos no cuentan como evidencia de RLS.
 
-## Prerrequisitos del entorno
+## Regla que se modela
 
-Usar un proyecto Supabase descartable o staging separado de `BJSIG`, con restauración comprobada y catálogo reconciliado con las migraciones de la rama. No apuntar a producción. Antes de ejecutar, comprobar URL/ref de staging mediante una allowlist y confirmar que el job usa credenciales QA de ese proyecto. La configuración actual del repositorio no tiene variables ni secretos de Actions, por lo que los jobs tenant deben permanecer apagados hasta completar este requisito.
+La migración `supabase/migrations/20261201221403_iteration4_shift_assignment_worker_read.sql` define una policy `RESTRICTIVE` de `SELECT` sobre `public.shift_assignments`. Exige `tenant_id = current_tenant_id()` y, para el rol `worker`, igualdad entre `worker_rut` y `current_worker_rut()` después de normalizar mayúsculas, puntos, espacios y guiones. Las policies restrictivas se combinan con las permisivas existentes. La migración no cambia escrituras ni filtra por estado activo.
 
-Preparar usuarios Auth sintéticos y sesiones reales para `worker_A1`, `worker_A2`, `worker_B1`, `admin_A`, un developer asignado a A, un developer sin asignación al tenant objetivo y `superadmin`. Incluir un usuario autenticado sin tenant. Las pruebas de autorización usan el JWT de cada actor a través de PostgREST o el cliente Supabase. Nunca usar `service_role` para evaluar RLS. Si se aprueba un canal privilegiado para seed/cleanup, limitarlo a los objetos marcados como fixture.
+El modelo SQLite representa sólo estos resultados esperados. No ejecuta la migración ni sustituye sus policies.
 
-## Fixture reproducible
+## Base local y datos sintéticos
 
-Crear dos tenants sintéticos, `TENANT_A` y `TENANT_B`, con IDs estables del fixture. Crear trabajadores A1 y A2 en A y B1 en B. Asignar a cada uno un RUT sintético distinto y crear definiciones/asignaciones que cumplan las FK, restricciones e integridad actuales. Añadir un caso cuyo RUT en la fila tenga puntos, guiones o espacios distintos del valor de sesión. Crear al menos una asignación activa por trabajador; incluir una inactiva para A1 para distinguir el alcance de RLS de la presentación de la UI.
+Usar Python `sqlite3` de la biblioteca estándar y una base `:memory:` o archivo temporal con borrado garantizado. No usar una URL, llave, cuenta ni servicio de Supabase. La tabla de prueba contiene únicamente `assignment_id`, `tenant_id`, `worker_rut` y `active`.
 
-El seed debe ser idempotente, usar claves estables y una marca propia del fixture. Antes de actualizar o borrar, verificar esa marca y la propiedad del objeto. El cleanup elimina sólo filas creadas por este fixture, en orden inverso de dependencias; al terminar, consulta y registra que no queden objetos marcados. No reutilizar tenants o cuentas de negocio.
+Crear dos tenants sintéticos, A y B; workers A1 y A2 en A y B1 en B; un administrador de A; un developer asignado a A y otro sin asignación al tenant consultado; y un superadmin para probar el cambio explícito de contexto. Añadir RUTs ficticios y un caso con formato diferente entre fila y sesión. No copiar filas, UUIDs, correos ni RUTs reales.
 
-## Casos y resultados esperados
+El modelo debe recibir el contexto autorizado como dato de actor de prueba, nunca confiar en que un filtro de cliente cambie el tenant activo. Para un worker, debe combinar tenant activo y RUT normalizado propio. Para los demás roles, debe respetar el tenant activo y el conjunto de tenants autorizados definido por el fixture.
 
-| Actor y contexto | Consulta o intento | Resultado esperado |
+## Casos del modelo SQLite
+
+| Actor/contexto | Intento | Resultado esperado del modelo |
 | --- | --- | --- |
-| `worker_A1`, tenant A | Leer su asignación A1 | Sólo filas cuyo RUT normalizado sea el suyo |
-| `worker_A1`, tenant A | Leer asignación A2 del mismo tenant | Cero filas; cambiar el filtro a `worker_rut=A2` no amplía el acceso |
-| `worker_A1`, tenant A | Leer fila B1 o consultar con `tenant_id=B` | Cero filas; probar tanto UUID conocido como filtro tenant/RUT manipulado |
-| `worker_A2`, tenant A | Leer asignaciones | Sólo filas A2; nunca A1 |
-| `worker_B1`, tenant B | Leer asignaciones | Sólo filas B1; nunca filas de A |
-| Worker con RUT de sesión vacío/nulo o sin tenant actual | Consultar asignaciones | Denegado/cero filas; no debe haber fallback global |
-| Worker con RUT propio en formato equivalente | Consultar fila con puntuación/formato distinto | Permitido sólo si coincide tras la normalización de la policy |
-| `admin_A`, tenant A | Leer asignaciones de A y probar UUID de B | Sólo A si lo permiten la policy permisiva y el contrato; nunca B |
-| Developer asignado a A | Cambiar contexto a A y luego pedir B no asignado | A permitido conforme a permisos; B denegado |
-| Developer sin asignación al tenant | Consultar el tenant objetivo | Cero filas/denegado |
-| `superadmin` | Cambiar contexto entre A y B | Sólo el tenant activo por consulta; validar el contrato y el alcance de las policies existentes |
-| Anónimo | Consultar tabla directa o endpoint de turnos | Sin datos; validar además grants y respuesta esperada |
+| Worker A1 en tenant A | Leer asignaciones propias | Sólo filas A1 |
+| Worker A1 en A | Consultar el RUT de A2, aunque comparta tenant | Cero filas A2 |
+| Worker A1 en A | Consultar fila/tenant B o cambiar filtros a B | Cero filas de B |
+| Worker A2 en A | Leer asignaciones | Sólo filas A2 |
+| Worker B1 en B | Leer asignaciones | Sólo filas B1 |
+| Worker con tenant o RUT vacío/nulo | Leer asignaciones | Cero filas |
+| Worker con RUT en formato equivalente | Consultar una fila con puntos/espacios/guiones distintos | Permitido sólo para el mismo RUT normalizado |
+| Admin A | Consultar tenant A y luego UUID de B | Filas de A; ninguna de B |
+| Developer asignado a A | Consultar A y luego B no asignado | A permitido; B denegado |
+| Developer sin asignación | Consultar el tenant objetivo | Cero filas |
+| Superadmin | Cambiar contexto entre A y B | Sólo filas del tenant activo en cada consulta |
+| Fila activa e inactiva del mismo worker | Consultar desde el modelo | El modelo de RLS no filtra por `active`; la UI requiere decisión aparte |
 
-Repetir el caso worker con filas activas e inactivas. La migración no incluye una condición `active`; por tanto, no usar RLS para afirmar que las inactivas son invisibles. Confirmar por separado qué debe presentar la UI según el contrato de producto.
+Los casos de manipulación de UUID, RUT y `tenant_id` verifican que el modelo mantenga el scope aunque el filtro solicitado cambie. Registrar IDs esperados y resultados, no sólo conteos genéricos.
 
-## Capas y orden de ejecución
+## Ejecución sin costo
 
-1. **Preflight de esquema:** desde un rol de catálogo, confirmar `relrowsecurity`, policy restrictiva `iteration4_shift_assignment_worker_read`, operación `SELECT`, rol `authenticated`, expresión esperada y policies permisivas existentes. Registrar grants y definición de `current_tenant_id()`, `current_user_role()` y `current_worker_rut()`. Este paso sólo acredita metadatos.
-2. **Aplicación controlada:** aplicar la migración sólo en el staging aprobado, después de guardar el estado previo y revisar el diff. Verificar catálogo posterior. El rollback manual documentado en la migración consiste en retirar la policy nueva; no revertir sin comprobar dependencias.
-3. **Pruebas conductuales:** con JWTs sintéticos, consultar `shift_assignments` directamente por PostgREST con campos e IDs permitidos. Afirmar tanto los IDs presentes como la ausencia de filas ajenas. Manipular tenant, UUID y RUT para confirmar que el servidor ignora los filtros como frontera de seguridad.
-4. **E2E de producto:** ampliar `e2e/multitenant.spec.ts` con login worker obligatorio en CI de staging. Verificar vista propia, intento de consultar otro worker del mismo tenant y otro tenant, además de una ruta/URL con identificador manipulado. Afirmar ausencia de datos concretos en la respuesta de red y en la UI; no basta con que una ruta esté oculta.
-5. **Roles operativos y limpieza:** ejecutar admin/developer/superadmin contra sus contextos autorizados, cerrar sesiones, limpiar el fixture y confirmar cero residuos.
+Implementar después un test Python determinista que cree la base en memoria, inserte los fixtures y ejecute cada caso. Debe destruir conexiones/archivos temporales incluso si falla. Puede añadirse a CI como job offline sin secretos; no debe habilitar `tenant-e2e` ni `tenant-rls-catalog`.
 
-## Puerta CI y criterios de aceptación
+Los dos jobs tenant actuales siguen apagados: dependen de secretos y consultan Supabase. No fijar sus variables en `true`, no cargar credenciales de `BJSIG` y no crear un Environment de Actions para simular staging.
 
-Los secretos requeridos por el workflow actual son `E2E_SUPABASE_URL`, `E2E_SUPABASE_PUBLISHABLE_KEY`, `E2E_ADMIN_PASSWORD`, `E2E_ADMIN_USERS_JSON`, `E2E_DEVELOPER_EMAIL`, `E2E_DEVELOPER_PASSWORD`, `E2E_DEVELOPER_TENANTS_JSON` y `SUPABASE_DB_URL`. Se recomienda guardarlos en un GitHub Environment dedicado a staging y asociar ese Environment explícitamente a los jobs; no compartir valores secretos por chat. Habilitar `MULTITENANT_E2E_ENABLED=true` y `SUPABASE_RLS_AUDIT_ENABLED=true` sólo cuando el staging, cuentas sintéticas y secretos estén comprobados. Una variable habilita el job, pero no crea esas precondiciones.
+Si en el futuro se requiere evidencia real de RLS, el único camino sin pago es un PostgreSQL/Supabase local ya disponible y aislado. Allí se necesitarían sesiones autenticadas sintéticas, no `service_role`. Si ese runtime no está disponible, reportar RLS como pendiente; no crear recursos remotos.
 
-La prueba pasa cuando un worker puede leer sus asignaciones y ninguna de las consultas directas, RPCs o rutas manipuladas revela filas de otro RUT o tenant; los roles operativos respetan membresías y contexto; el catálogo confirma la policy; y el cleanup termina sin residuos. Guardar evidencia por commit, sin JWTs, contraseñas, URLs con credenciales ni datos de negocio. La ejecución de `tenant-e2e` y `tenant-rls-catalog` sigue pendiente hasta disponer de staging separado.
+## Criterio de aceptación
+
+El modelo SQLite pasa todos los casos, no accede a la red y no deja archivos ni datos. El informe lo identifica como simulación contractual. No marcar la policy, la migración ni RLS como probados hasta contar con una ejecución PostgreSQL local real.
