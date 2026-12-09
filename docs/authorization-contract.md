@@ -55,6 +55,8 @@ Las tablas `shift_definitions`, `shift_assignments` y `shift_change_logs` están
 
 La migración versionada en `main`, `supabase/migrations/20261201221403_iteration4_shift_assignment_worker_read.sql`, añade una policy `RESTRICTIVE` de `SELECT` para que el rol `worker` sólo lea asignaciones de su propio RUT normalizado dentro del tenant actual; los roles no-worker conservan el alcance tenant-scoped de las políticas existentes. Siguen pendientes pruebas RLS positivas/negativas con identidades sintéticas en un entorno aislado; esta revisión no consultó el estado de despliegue de Supabase.
 
+El diseño reproducible de esos casos está en [`docs/ITERATION4_SHIFT_ASSIGNMENT_RLS_TEST_PLAN.md`](ITERATION4_SHIFT_ASSIGNMENT_RLS_TEST_PLAN.md). Es un plan pendiente; no acredita ejecución ni despliegue.
+
 La integridad se refuerza con la FK compuesto `(tenant_id, shift_definition_id)`, constraints de fechas/duración/días, una única asignación activa por trabajador y los índices tenant-fecha-historial.
 
 ## Branding e identidad visual

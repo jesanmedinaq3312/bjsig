@@ -32,21 +32,26 @@
 
 **Estado del cambio:** el [PR #7](https://github.com/jesanmedinaq3312/bjsig/pull/7) está fusionado. La política de lectura de asignaciones está versionada en `main` como `supabase/migrations/20261201221403_iteration4_shift_assignment_worker_read.sql`. Esta revisión no la aplicó ni la probó contra Supabase.
 
-**Estado de CI:** el run más reciente de `main` consultado, [47870448542](https://github.com/jesanmedinaq3312/bjsig/actions/runs/47870448542), sobre `683e612`, pasó `checks` y `public-e2e`; `tenant-e2e` y `tenant-rls-catalog` terminaron `SKIPPED` sin pasos. En `.github/workflows/ci.yml`, cada job está condicionado a una variable de repositorio igual a la cadena `true`. La integración GitHub devolvió HTTP 403 al consultar variables y nombres de secretos, por lo que no se puede distinguir si cada variable está ausente o tiene otro valor.
+**Estado actual de CI:** el run de `main` [47870448542](https://github.com/jesanmedinaq3312/bjsig/actions/runs/47870448542), sobre `683e612`, pasó `checks` y `public-e2e`; los dos jobs tenant se omitieron sin pasos. En el run del PR #26 [48309955871](https://github.com/jesanmedinaq3312/bjsig/actions/runs/48309955871), `public-e2e` pasó, ambos jobs tenant se omitieron y `checks` falló en `bun audit --production`. El hallazgo fue `unzipper@0.10.14`, transitivo por `exceljs`, con severidad alta ([GHSA-2756-j7rr-9464](https://github.com/advisories/GHSA-2756-j7rr-9464)); este fallo es independiente del cambio documental.
 
-**Hallazgos:** `tenant-e2e` sólo cubre navegación de administradores/developers y no prueba lectura de asignaciones por un worker. `tenant-rls-catalog` sólo comprueba que RLS esté habilitado en tablas públicas con `tenant_id`, no la definición ni el comportamiento de sus policies. Además, el workflow invoca directamente `scripts/audit-tenant-rls.sh`, cuyo modo versionado es `100644`; hay que corregir la invocación o el permiso antes de habilitar el job.
+**Configuración de Actions:** la configuración de GitHub muestra que el repositorio no tiene variables ni secretos de repositorio. El workflow tampoco asocia los jobs a un GitHub Environment. Por eso no están configurados los toggles `MULTITENANT_E2E_ENABLED` y `SUPABASE_RLS_AUDIT_ENABLED`, ni existen credenciales QA disponibles para esos jobs. No los activé: sin staging y secretos sintéticos, los jobs no producirían evidencia válida. La integración `gh` devolvió HTTP 403; la comprobación de la página autenticada de Settings confirmó el estado anterior.
 
-**Límites de esta revisión:** no hay staging confirmado ni cuentas sintéticas disponibles; este entorno no tiene Bun, Docker, Supabase CLI ni `psql`. Por eso no se ejecutaron pruebas runtime. No se consultó Supabase remoto ni se usó `service_role`.
+**Hallazgos y correcciones propuestas:** `tenant-e2e` cubre navegación admin/developer, no lectura de asignaciones por worker. `tenant-rls-catalog` sólo comprueba que RLS esté habilitado en tablas públicas con `tenant_id`; no evalúa las policies ni su comportamiento. El wrapper `scripts/audit-tenant-rls.sh` estaba versionado como `100644`; el PR #26 propone cambiarlo a `100755`. `main` conserva el modo anterior hasta que se revise y fusione el PR.
+
+**Plan de pruebas:** [`docs/ITERATION4_SHIFT_ASSIGNMENT_RLS_TEST_PLAN.md`](docs/ITERATION4_SHIFT_ASSIGNMENT_RLS_TEST_PLAN.md) describe precondiciones de staging, fixture sintético idempotente, casos worker propio/mismo tenant/otro tenant, roles operativos, inspección de policies, E2E y cleanup. El plan no se ha ejecutado.
+
+**Límites de ejecución:** no hay staging separado ni cuentas sintéticas confirmadas; este sandbox no tiene Bun, Docker, Supabase CLI ni `psql`. No se ejecutaron pruebas runtime ni se consultó Supabase remoto. No se usó `service_role` como actor de RLS.
 
 **Próximos pasos:**
-1. Corregir el modo de ejecución de `scripts/audit-tenant-rls.sh` o invocarlo con `bash`, y agregar una protección efectiva que impida apuntarlo a producción.
-2. Preparar staging desechable con dos tenants, dos workers y usuarios operativos sintéticos; configurar allí las variables/secrets QA que exige CI, sin compartir valores secretos en el chat.
-3. Añadir un escenario E2E autenticado para lectura propia, otro worker del mismo tenant y otro tenant; mantener pruebas del rol operativo.
-4. Ampliar el chequeo de catálogo para revisar las policies relevantes y ejecutar pruebas conductuales como sesiones autenticadas, no como `service_role`.
+1. Crear un staging descartable, verificar restauración y preparar tenants, trabajadores y roles de prueba sintéticos.
+2. Configurar los secretos QA en un entorno GitHub dedicado y asociado a los jobs. Habilitar ambos toggles sólo después de comprobar que las URLs apuntan al staging aislado.
+3. Ampliar el E2E autenticado para workers y extender las comprobaciones más allá del catálogo, según el plan enlazado.
+4. Resolver el hallazgo de `unzipper` por separado antes de exigir que el check `checks` quede verde.
 
 ### Instrucción directa para el próximo agente
 
-Parte del `main` vigente, no de la rama del PR #7 ya fusionado. No repitas la inspección estática de este bloque. Prioriza corregir el modo de ejecución del script y preparar pruebas reproducibles para `supabase/migrations/20261201221403_iteration4_shift_assignment_worker_read.sql`; sólo después de disponer de staging aislado ejecuta los casos de worker propio, otro worker del mismo tenant, otro tenant y rol operativo. Si faltan staging o credenciales QA, documenta el prerrequisito exacto y detente antes de cualquier acceso remoto. No uses producción, no uses `service_role` como actor RLS y publica cualquier cambio futuro en una rama/PR nueva, sujeto a revisión.
+
+Parte del `main` vigente. El PR #26 propone el bit ejecutable y el plan de pruebas, pero aún requiere revisión y mantiene un fallo de auditoría de dependencia. No repitas la inspección estática ya documentada. Antes de activar los jobs, crea staging separado, confirma datos sintéticos y credenciales QA, y añade una barrera que impida apuntar a producción. Después ejecuta los casos descritos en [`docs/ITERATION4_SHIFT_ASSIGNMENT_RLS_TEST_PLAN.md`](docs/ITERATION4_SHIFT_ASSIGNMENT_RLS_TEST_PLAN.md). Si falta staging, detente antes de cualquier acceso remoto. No uses `service_role` como actor RLS ni hagas push directo a `main`; publica cambios en una rama/PR para revisión.
 
 ## Iteración 5 — planificada: staging, validación runtime y despliegue controlado
 
