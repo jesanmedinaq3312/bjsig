@@ -22,6 +22,7 @@ import { WelcomeHero } from "./workerportal/WelcomeHero";
 import { MotivationalBanner } from "./workerportal/MotivationalBanner";
 import { TAB_LABELS, type PortalTab } from "./workerportal/constants";
 import { WorkerAvatar } from "@/components/WorkerAvatar";
+import { buildAttendanceQrPayload } from "@/lib/attendanceQr";
 
 const ResumenTab = lazy(() =>
   import("./workerportal/ResumenTab").then((m) => ({ default: m.ResumenTab })),
@@ -73,12 +74,7 @@ export function WorkerPortal({
     if (!workerRut) return;
     let cancelled = false;
     (async () => {
-      const payload = JSON.stringify({
-        type: "GYC_ATTENDANCE",
-        rut: workerRut,
-        name: data?.profile?.full_name ?? "",
-        v: 1,
-      });
+      const payload = JSON.stringify(buildAttendanceQrPayload(workerRut));
       try {
         const QRCode = (await import("qrcode")).default;
         const url = await QRCode.toDataURL(payload, {

@@ -1,5 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { PublicModuleDetail, PublicModuleNotFound } from "@/components/public/PublicModuleDetail";
+import { PublicModuleNotFound } from "@/components/public/PublicModuleDetail";
+import { ModulePage } from "@/components/routes/ModulePage";
 import { PUBLIC_MODULES_BY_SLUG } from "@/lib/publicModules";
 import { getPublicSeoHead } from "@/lib/publicSeo";
 
@@ -25,8 +26,3 @@ export const Route = createFileRoute("/modulos/$slug")({
   notFoundComponent: PublicModuleNotFound,
   component: ModulePage,
 });
-
-function ModulePage() {
-  const module = Route.useLoaderData();
-  return <PublicModuleDetail module={module} />;
-}

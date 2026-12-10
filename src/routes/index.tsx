@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PublicLanding } from "@/views/PublicLanding";
+import { HomePage } from "@/components/routes/HomePage";
 import { getPublicSeoHead } from "@/lib/publicSeo";
 import { fetchSaasLandingSettings } from "@/lib/saasLanding";
 
@@ -18,8 +18,3 @@ export const Route = createFileRoute("/")({
   head: () => getPublicSeoHead({ path: "/", title: homeTitle, description: homeDescription }),
   component: HomePage,
 });
-
-function HomePage() {
-  const { landing } = Route.useLoaderData();
-  return <PublicLanding initialLanding={landing} />;
-}

@@ -74,7 +74,9 @@ export interface WorkerPortalData {
   rectificationsError: string | null;
 }
 
-const STALE_TIME = 60_000;
+// Revocations and worker termination are security-relevant changes. Keep portal
+// data immediately stale; RLS/backend authorization remains the real boundary.
+const STALE_TIME = 0;
 
 export function useWorkerData(workerRut: string | null) {
   const queryClient = useQueryClient();
@@ -91,6 +93,26 @@ export function useWorkerData(workerRut: string | null) {
       },
     });
   }, [queryClient, tenantId]);
+
+  useEffect(() => {
+    const refreshWorkerScope = () => {
+      if (document.visibilityState !== "visible") return;
+      // Do not keep rendering a worker's old snapshot after a role, tenant, or
+      // employment-status change made in another tab or by an administrator.
+      // Active queries refetch immediately; the backend/RLS decides what remains.
+      void queryClient.resetQueries({
+        predicate: (query) =>
+          typeof query.queryKey[0] === "string" && query.queryKey[0].startsWith("worker_"),
+      });
+    };
+
+    document.addEventListener("visibilitychange", refreshWorkerScope);
+    window.addEventListener("focus", refreshWorkerScope);
+    return () => {
+      document.removeEventListener("visibilitychange", refreshWorkerScope);
+      window.removeEventListener("focus", refreshWorkerScope);
+    };
+  }, [queryClient]);
 
   const profileQuery = useQuery({
     queryKey: ["worker_profile", tenantId, workerRut],
