@@ -2,11 +2,12 @@ import { useMemo } from "react";
 import type { AppData } from "@/hooks/useAppData";
 import type { CalendarEvent } from "@/lib/types";
 import { getChileHolidays } from "@/lib/holidays";
+import { createWorkerNameLookup } from "@/lib/workerName";
 
 export function useCalendarEvents(data: AppData, cursorYear?: number): CalendarEvent[] {
   return useMemo(() => {
     const events: CalendarEvent[] = [];
-    const workerName = (rut: string) => data.workers.find((w) => w.rut === rut)?.full_name ?? rut;
+    const workerName = createWorkerNameLookup(data.workers);
 
     data.shifts.forEach((s) => {
       events.push({

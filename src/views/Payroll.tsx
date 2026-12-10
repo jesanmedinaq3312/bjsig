@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Wallet, Plus, ChevronLeft, ChevronRight } from "lucide-react";
 import { Card, Button, EmptyState, Spinner } from "@/components/ui";
@@ -19,6 +19,7 @@ import { SalarySection } from "./payroll/SalarySection";
 import { NewPeriodModal } from "./payroll/NewPeriodModal";
 import { SalaryModal } from "./payroll/SalaryModal";
 import { fmtCLP, totalDeductions } from "./payroll/utils";
+import { createWorkerNameLookup } from "@/lib/workerName";
 
 const PERIODS_PAGE_SIZE = 20;
 
@@ -43,7 +44,7 @@ export function PayrollView({
   const [previewPeriod, setPreviewPeriod] = useState<PayrollPeriod | null>(null);
   const [periodsPage, setPeriodsPage] = useState(1);
 
-  const workerName = (rut: string) => workers.find((w) => w.rut === rut)?.full_name ?? rut;
+  const workerName = useMemo(() => createWorkerNameLookup(workers), [workers]);
   // Server-side paginated periods
   const { data: periodsPageData, isLoading: periodsLoading } = useQuery({
     queryKey: ["payrollPeriods", "paginated", periodsPage, PERIODS_PAGE_SIZE],

@@ -31,6 +31,7 @@ import { useLoading } from "@/components/LoadingProvider";
 import { countBusinessDays } from "@/lib/holidays";
 import type { VacationRequest, VacationRequestStatus, VacationBalance } from "@/lib/types";
 import type { AppData } from "@/hooks/useAppData";
+import { createWorkerNameLookup } from "@/lib/workerName";
 
 const STATUS_META: Record<
   VacationRequestStatus,
@@ -84,7 +85,7 @@ export function VacationsView({
   const [filterWorker, setFilterWorker] = useState<string>("all");
   const [processingId, setProcessingId] = useState<string | null>(null);
 
-  const workerName = (rut: string) => workers.find((w) => w.rut === rut)?.full_name ?? rut;
+  const workerName = useMemo(() => createWorkerNameLookup(workers), [workers]);
 
   const filtered = useMemo(() => {
     return vacationRequests.filter((r) => {

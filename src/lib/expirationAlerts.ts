@@ -61,6 +61,10 @@ export class ExpirationAlertService {
   }): ExpirationAlert[] {
     const today = opts.today ?? new Date();
     const alerts: ExpirationAlert[] = [];
+    const workersByRut = new Map<string, Worker>();
+    for (const worker of opts.workers) {
+      if (!workersByRut.has(worker.rut)) workersByRut.set(worker.rut, worker);
+    }
 
     // Occupational exams
     for (const w of opts.workers) {
@@ -107,7 +111,7 @@ export class ExpirationAlertService {
       const days = daysUntil(e.expiration_date ?? "", today);
       const sev = classify(days);
       if (!sev) continue;
-      const w = opts.workers.find((x) => x.rut === e.worker_rut);
+      const w = workersByRut.get(e.worker_rut);
       alerts.push({
         id: `epp-${e.id}`,
         category: "epp",
@@ -127,7 +131,7 @@ export class ExpirationAlertService {
       const days = daysUntil(c.expiration_date ?? "", today);
       const sev = classify(days);
       if (!sev) continue;
-      const w = c.worker_rut ? opts.workers.find((x) => x.rut === c.worker_rut) : undefined;
+      const w = c.worker_rut ? workersByRut.get(c.worker_rut) : undefined;
       alerts.push({
         id: `cloud-${c.id}`,
         category: "documento_nube",
@@ -148,7 +152,7 @@ export class ExpirationAlertService {
       const days = daysUntil(m.end_date, today);
       const sev = classify(days);
       if (!sev) continue;
-      const w = opts.workers.find((x) => x.rut === m.worker_rut);
+      const w = workersByRut.get(m.worker_rut);
       alerts.push({
         id: `med-${m.id}`,
         category: "licencia_medica",

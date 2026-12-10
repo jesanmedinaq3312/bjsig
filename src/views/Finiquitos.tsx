@@ -32,6 +32,7 @@ import { useLoading } from "@/components/LoadingProvider";
 import type { FiniquitoRecord, FiniquitoReason } from "@/lib/types";
 import { calcFiniquito, fmtCLP } from "@/lib/payroll";
 import type { AppData } from "@/hooks/useAppData";
+import { createWorkerNameLookup } from "@/lib/workerName";
 
 const REASONS: { value: FiniquitoReason; label: string }[] = [
   { value: "renuncia", label: "Renuncia" },
@@ -74,7 +75,7 @@ export function FiniquitosView({
     holder_rut: string | null;
   } | null>(null);
 
-  const workerName = (rut: string) => workers.find((w) => w.rut === rut)?.full_name ?? rut;
+  const workerName = useMemo(() => createWorkerNameLookup(workers), [workers]);
   const detail = finiquitos.find((f) => f.id === detailId);
 
   useEffect(() => {
