@@ -21,7 +21,7 @@ export function validateCatalogInput(input?: { tenantId?: string | null }): {
 
 export const fetchSaasTenantDataCatalog = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(validateCatalogInput)
+  .validator(validateCatalogInput)
   .handler(async ({ data, context }): Promise<SaasTenantCatalogRow[]> => {
     if (context.claims["is_anonymous"] === true) {
       throw new Error("PLATFORM_ROLE_REQUIRED");
