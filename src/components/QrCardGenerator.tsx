@@ -5,6 +5,7 @@ import { Card, Button, Badge, Spinner } from "@/components/ui";
 import type { Worker } from "@/lib/types";
 import type { AppData } from "@/hooks/useAppData";
 import { buildQrPrintDocument } from "@/lib/qrCardPrint";
+import { buildAttendanceQrPayload } from "@/lib/attendanceQr";
 
 interface QrCardProps {
   data: AppData;
@@ -32,12 +33,7 @@ export function QrCardGenerator({ data }: QrCardProps) {
   );
 
   const generateQr = useCallback(async (worker: Worker): Promise<string> => {
-    const payload = JSON.stringify({
-      type: "GYC_ATTENDANCE",
-      rut: worker.rut,
-      name: worker.full_name,
-      v: 1,
-    });
+    const payload = JSON.stringify(buildAttendanceQrPayload(worker.rut));
     try {
       const QRCode = (await import("qrcode")).default;
       return await QRCode.toDataURL(payload, {
