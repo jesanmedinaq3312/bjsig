@@ -22,6 +22,8 @@ jobs:
           deno-version: v2.x
       - name: Install dependencies
         run: bun install --frozen-lockfile
+      - name: Offline tenant/RUT contract model
+        run: python3 -m unittest discover -s scripts -p 'test_tenant_contract_model.py' -v
       - name: Typecheck
         run: bun run typecheck
       - name: Lint
@@ -61,7 +63,8 @@ jobs:
         run: bun run test:e2e:public
 
   tenant-e2e:
-    # Enable only after configuring isolated staging users and URL/key.
+    # Keep disabled: the owner forbids billable Supabase staging. Never point this at BJSIG.
+    # SQLite contract tests are offline and belong in a separate no-secret job.
     if: ${{ vars.MULTITENANT_E2E_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -88,8 +91,8 @@ jobs:
         run: bun run test:e2e:authenticated
 
   tenant-rls-catalog:
-    # Enable this repository variable only after adding a staging-only
-    # SUPABASE_DB_URL secret. Never point this job at production.
+    # Keep disabled: do not create billable Supabase projects/branches or target BJSIG.
+    # SQLite contract tests do not execute PostgreSQL RLS or this catalog audit.
     if: ${{ vars.SUPABASE_RLS_AUDIT_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     steps:
