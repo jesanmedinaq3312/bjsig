@@ -1,6 +1,6 @@
 # Plan local SQLite para el contrato de lectura de asignaciones worker
 
-**Estado:** diseño de un modelo offline; aún no ejecutado. No acredita que la policy PostgreSQL esté aplicada ni que RLS funcione.
+**Estado:** el modelo offline está implementado en `scripts/test_tenant_contract_model.py` y sus 11 casos pasan en SQLite en memoria. No acredita que la policy PostgreSQL esté aplicada ni que RLS funcione.
 
 ## Regla de costo y alcance
 
@@ -43,7 +43,7 @@ Los casos de manipulación de UUID, RUT y `tenant_id` verifican que el modelo ma
 
 ## Ejecución sin costo
 
-Implementar después un test Python determinista que cree la base en memoria, inserte los fixtures y ejecute cada caso. Debe destruir conexiones/archivos temporales incluso si falla. Puede añadirse a CI como job offline sin secretos; no debe habilitar `tenant-e2e` ni `tenant-rls-catalog`.
+El test Python determinista ya crea una base SQLite en memoria, inserta únicamente fixtures sintéticos y verifica resultados por ID. El step `Offline tenant/RUT contract model` corre dentro del check requerido `checks`, sin secretos ni red. No habilita `tenant-e2e` ni `tenant-rls-catalog`.
 
 Los dos jobs tenant actuales siguen apagados: dependen de secretos y consultan Supabase. No fijar sus variables en `true`, no cargar credenciales de `BJSIG` y no crear un Environment de Actions para simular staging.
 
@@ -51,4 +51,4 @@ Si en el futuro se requiere evidencia real de RLS, el único camino sin pago es 
 
 ## Criterio de aceptación
 
-El modelo SQLite pasa todos los casos, no accede a la red y no deja archivos ni datos. El informe lo identifica como simulación contractual. No marcar la policy, la migración ni RLS como probados hasta contar con una ejecución PostgreSQL local real.
+Los 11 casos del modelo SQLite pasan, no acceden a la red y no dejan archivos ni datos. El informe lo identifica como simulación contractual. No marcar la policy, la migración ni RLS como probados hasta contar con una ejecución PostgreSQL real con sesiones autenticadas y synthetic fixtures.

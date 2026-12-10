@@ -22,6 +22,8 @@ jobs:
           deno-version: v2.x
       - name: Install dependencies
         run: bun install --frozen-lockfile
+      - name: Offline tenant/RUT contract model
+        run: python3 -m unittest discover -s scripts -p 'test_tenant_contract_model.py' -v
       - name: Typecheck
         run: bun run typecheck
       - name: Lint
