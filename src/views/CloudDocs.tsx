@@ -32,6 +32,7 @@ import { audit } from "@/lib/audit";
 import { useToast } from "@/components/Toast";
 import { useConfirm } from "@/hooks/useConfirm";
 import { useLoading } from "@/components/LoadingProvider";
+import { createWorkerNameLookup } from "@/lib/workerName";
 import type { CloudDocument, CloudProvider, CloudDocStatus } from "@/lib/types";
 import type { AppData } from "@/hooks/useAppData";
 
@@ -107,26 +108,25 @@ export function CloudDocsView({
   const { confirm } = useConfirm();
   const { runWithLoading } = useLoading();
 
-  const workerName = (rut: string | null) =>
-    workers.find((w) => w.rut === rut)?.full_name ?? rut ?? "—";
+  const workerName = useMemo(() => createWorkerNameLookup(workers), [workers]);
 
   const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
     return cloudDocs.filter((d) => {
       if (filterStatus !== "all" && d.status !== filterStatus) return false;
-      if (search) {
-        const q = search.toLowerCase();
-        const w = workers.find((wk) => wk.rut === d.worker_rut);
-        if (!(
-          d.category.toLowerCase().includes(q) ||
-          d.provider.toLowerCase().includes(q) ||
-          (w?.full_name.toLowerCase().includes(q) ?? false) ||
-          (d.worker_rut ?? "").includes(q)
-        ))
-          return false;
-      }
+      if (
+        query &&
+        !(
+          d.category.toLowerCase().includes(query) ||
+          d.provider.toLowerCase().includes(query) ||
+          workerName(d.worker_rut).toLowerCase().includes(query) ||
+          (d.worker_rut ?? "").toLowerCase().includes(query)
+        )
+      )
+        return false;
       return true;
     });
-  }, [cloudDocs, filterStatus, search, workers]);
+  }, [cloudDocs, filterStatus, search, workerName]);
 
   const counts = useMemo(() => {
     const c: Record<CloudDocStatus, number> = {

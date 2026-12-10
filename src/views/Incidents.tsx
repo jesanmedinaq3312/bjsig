@@ -31,6 +31,7 @@ import { useToast } from "@/components/Toast";
 import { useConfirm } from "@/hooks/useConfirm";
 import { useLoading } from "@/components/LoadingProvider";
 import { usePagination } from "@/hooks/usePagination";
+import { createWorkerNameLookup } from "@/lib/workerName";
 import type { Incident, IncidentType, IncidentSeverity, IncidentCategory } from "@/lib/types";
 import type { AppData } from "@/hooks/useAppData";
 
@@ -52,8 +53,7 @@ export function IncidentsView({
   const { confirm } = useConfirm();
   const { runWithLoading } = useLoading();
 
-  const workerName = (rut: string | null) =>
-    workers.find((w) => w.rut === rut)?.full_name ?? "No asignado";
+  const workerName = useMemo(() => createWorkerNameLookup(workers), [workers]);
 
   const filtered = useMemo(() => {
     if (!filterType) return incidents;

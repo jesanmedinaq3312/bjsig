@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Target, Star, MessageSquare, Inbox, FileText } from "lucide-react";
 import { Card, Select, Spinner } from "@/components/ui";
 import type { AppData } from "@/hooks/useAppData";
@@ -8,6 +8,7 @@ import { EvaluationsTab } from "./performance/EvaluationsTab";
 import { FeedbackTab } from "./performance/FeedbackTab";
 import { RequestsTab } from "./performance/RequestsTab";
 import { DocumentsTab } from "./performance/DocumentsTab";
+import { createWorkerNameLookup } from "@/lib/workerName";
 
 export function PerformanceView({
   data,
@@ -23,10 +24,9 @@ export function PerformanceView({
     userRole === "superadmin" || userRole === "developer" || !!permissions?.can_delete_performance;
   const [tab, setTab] = useState<Tab>("objectives");
   const [selectedWorker, setSelectedWorker] = useState<string>("all");
+  const workerName = useMemo(() => createWorkerNameLookup(workers), [workers]);
 
   if (loading) return <Spinner />;
-
-  const workerName = (rut: string) => workers.find((w) => w.rut === rut)?.full_name ?? rut;
 
   const filteredObjectives =
     selectedWorker === "all"

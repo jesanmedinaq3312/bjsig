@@ -20,6 +20,7 @@ import {
 import { Button, EmptyState, Input, Modal, Select, Spinner, Textarea } from "@/components/ui";
 import { fetchSaasTenantDataCatalog } from "@/lib/saasDataCatalog.functions";
 import { supabase } from "@/lib/supabase";
+import { formatBytes } from "@/views/settings/saas-control-panel/lib/formatters";
 
 export interface GovernanceTenant {
   tenant_id: string;
@@ -253,13 +254,6 @@ const emptyIpRule = {
   tenant_id: "",
 };
 
-function formatBytes(value: number | null | undefined) {
-  const bytes = Number(value ?? 0);
-  if (!bytes) return "0 B";
-  const units = ["B", "KB", "MB", "GB", "TB"];
-  const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
-  return `${(bytes / 1024 ** index).toFixed(index ? 1 : 0)} ${units[index]}`;
-}
 function splitList(value: string) {
   return value
     .split(/[\n,;]/)

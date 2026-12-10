@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Plus,
   Trash2,
@@ -30,6 +30,7 @@ import { eppRepo } from "@/lib/repositories";
 import { audit } from "@/lib/audit";
 import type { AppData } from "@/hooks/useAppData";
 import type { EppLog, EppCondition } from "@/lib/types";
+import { createWorkerNameLookup } from "@/lib/workerName";
 
 const TERRAIN_EPP_PAGE_SIZE = 50;
 
@@ -46,7 +47,7 @@ export function TerrainEppTab({
   const [modalOpen, setModalOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [page, setPage] = useState(1);
-  const workerName = (rut: string) => workers.find((w) => w.rut === rut)?.full_name ?? rut;
+  const workerName = useMemo(() => createWorkerNameLookup(workers), [workers]);
   const toast = useToast();
   const { confirm } = useConfirm();
   const { runWithLoading } = useLoading();

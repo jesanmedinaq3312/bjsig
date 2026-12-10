@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Plus,
   Trash2,
@@ -29,6 +29,7 @@ import { useConfirm } from "@/hooks/useConfirm";
 import { useLoading } from "@/components/LoadingProvider";
 import type { DailyShift, AstLog, AttendanceStatus } from "@/lib/types";
 import type { AppData } from "@/hooks/useAppData";
+import { createWorkerNameLookup } from "@/lib/workerName";
 
 const TERRAIN_PAGE_SIZE = 50;
 
@@ -95,7 +96,7 @@ function ShiftsTab({ data, canDelete }: { data: AppData; canDelete: boolean }) {
   const hasMore = pageData?.hasMore ?? false;
   const loading = appLoading || pageLoading;
 
-  const workerName = (rut: string) => workers.find((w) => w.rut === rut)?.full_name ?? rut;
+  const workerName = useMemo(() => createWorkerNameLookup(workers), [workers]);
   const present = shifts.filter((s) => s.attendance_status === "Presente").length;
   const absent = shifts.filter((s) => s.attendance_status !== "Presente").length;
 
@@ -377,7 +378,7 @@ function ShiftModal({
 function AstTab({ data, canDelete }: { data: AppData; canDelete: boolean }) {
   const { astLogs, workers, loading } = data;
   const [modalOpen, setModalOpen] = useState(false);
-  const workerName = (rut: string) => workers.find((w) => w.rut === rut)?.full_name ?? rut;
+  const workerName = useMemo(() => createWorkerNameLookup(workers), [workers]);
   const toast = useToast();
   const { confirm } = useConfirm();
   const { runWithLoading } = useLoading();

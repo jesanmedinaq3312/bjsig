@@ -8,6 +8,7 @@ import { ExportPdf } from "@/lib/exportPdf";
 import { DocumentPreview } from "@/components/DocumentPreview";
 import { DATA_PROTECTION_DISCLAIMER } from "@/lib/legal";
 import { logger } from "@/lib/logger";
+import { createWorkerNameLookup } from "@/lib/workerName";
 
 const SEVERITY_COLORS: Record<string, string> = {
   high: "bg-red-50 text-red-700 border-red-200",
@@ -38,10 +39,7 @@ export function GdprView({ data }: { data: AppData }) {
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [previewOpen, setPreviewOpen] = useState(false);
 
-  const workerName = (rut: string): string => {
-    const w = workers.find((x) => x.rut === rut);
-    return w?.full_name ?? rut;
-  };
+  const workerName = useMemo(() => createWorkerNameLookup(workers), [workers]);
 
   const filteredRequests = useMemo(() => {
     if (filterStatus === "all") return correctionRequests;

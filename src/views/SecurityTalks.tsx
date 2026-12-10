@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Plus,
   Trash2,
@@ -28,6 +28,7 @@ import { useConfirm } from "@/hooks/useConfirm";
 import { useLoading } from "@/components/LoadingProvider";
 import type { SecurityTalk } from "@/lib/types";
 import type { AppData } from "@/hooks/useAppData";
+import { createWorkerNameLookup } from "@/lib/workerName";
 
 export function SecurityTalksView({
   data,
@@ -45,7 +46,7 @@ export function SecurityTalksView({
   const { runWithLoading } = useLoading();
   const [modalOpen, setModalOpen] = useState(false);
 
-  const workerName = (rut: string) => workers.find((w) => w.rut === rut)?.full_name ?? rut;
+  const workerName = useMemo(() => createWorkerNameLookup(workers), [workers]);
 
   const totalTalks = securityTalks.length;
   const totalAttendees = securityTalks.reduce((s, t) => s + t.attendees_rut_list.length, 0);

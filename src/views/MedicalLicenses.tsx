@@ -33,6 +33,7 @@ import { useLoading } from "@/components/LoadingProvider";
 import { ExpiryService } from "@/lib/expiry";
 import type { MedicalLicense, MedicalLicenseType, MedicalLicenseStatus, Worker } from "@/lib/types";
 import type { AppData } from "@/hooks/useAppData";
+import { createWorkerNameLookup } from "@/lib/workerName";
 
 const LICENSE_TYPES: { value: MedicalLicenseType; label: string }[] = [
   { value: "enfermedad", label: "Enfermedad Común" },
@@ -115,8 +116,15 @@ export function MedicalLicensesView({
   const [filterWorker, setFilterWorker] = useState("");
   const [filterStatus, setFilterStatus] = useState<string>("");
 
-  const workerName = (rut: string) => workers.find((w) => w.rut === rut)?.full_name ?? rut;
-  const workerByRut = (rut: string): Worker | undefined => workers.find((w) => w.rut === rut);
+  const workerName = useMemo(() => createWorkerNameLookup(workers), [workers]);
+  const workersByRut = useMemo(() => {
+    const byRut = new Map<string, Worker>();
+    for (const worker of workers) {
+      if (!byRut.has(worker.rut)) byRut.set(worker.rut, worker);
+    }
+    return byRut;
+  }, [workers]);
+  const workerByRut = (rut: string): Worker | undefined => workersByRut.get(rut);
 
   const filtered = useMemo(() => {
     return medicalLicenses.filter((l) => {

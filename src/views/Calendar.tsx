@@ -51,19 +51,20 @@ export function CalendarView({
   );
   const [showQrCards, setShowQrCards] = useState(false);
   const [showQrScanner, setShowQrScanner] = useState(false);
+  const workerRuts = useMemo(
+    () => new Set(data.workers.map((worker) => worker.rut)),
+    [data.workers],
+  );
 
   const filtered = useMemo(() => {
     return allEvents.filter((e) => {
       if (typeFilter !== "all" && e.event_type !== typeFilter) return false;
       if (severityFilter !== "all" && e.severity_level !== severityFilter) return false;
-      if (workerFilter) {
-        const w = data.workers.find((wk) => wk.rut === workerFilter);
-        if (!w) return false;
-        if (e.worker_rut !== workerFilter) return false;
-      }
+      if (workerFilter && (!workerRuts.has(workerFilter) || e.worker_rut !== workerFilter))
+        return false;
       return true;
     });
-  }, [allEvents, typeFilter, severityFilter, workerFilter, data.workers]);
+  }, [allEvents, typeFilter, severityFilter, workerFilter, workerRuts]);
 
   function exportExcel() {
     ExportService.toExcel(

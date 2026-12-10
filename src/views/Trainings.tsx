@@ -34,6 +34,7 @@ import { useLoading } from "@/components/LoadingProvider";
 import { usePagination } from "@/hooks/usePagination";
 import type { Training, HhcPlan, TrainingAttendance } from "@/lib/types";
 import type { AppData } from "@/hooks/useAppData";
+import { createWorkerNameLookup } from "@/lib/workerName";
 
 export function TrainingsView({
   data,
@@ -53,7 +54,7 @@ export function TrainingsView({
   const [hhcModal, setHhcModal] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [detailTraining, setDetailTraining] = useState<Training | null>(null);
-  const workerName = (rut: string) => workers.find((w) => w.rut === rut)?.full_name ?? rut;
+  const workerName = useMemo(() => createWorkerNameLookup(workers), [workers]);
 
   const totalHours = useMemo(() => trainings.reduce((s, t) => s + Number(t.hours), 0), [trainings]);
   const totalCompleted = useMemo(
