@@ -30,7 +30,7 @@ import { useToast } from "@/components/Toast";
 import { useConfirm } from "@/hooks/useConfirm";
 import { useLoading } from "@/components/LoadingProvider";
 import type { FiniquitoRecord, FiniquitoReason } from "@/lib/types";
-import { calcFiniquito } from "@/lib/payroll";
+import { calcFiniquito, fmtCLP } from "@/lib/payroll";
 import type { AppData } from "@/hooks/useAppData";
 
 const REASONS: { value: FiniquitoReason; label: string }[] = [
@@ -45,14 +45,6 @@ const REASONS: { value: FiniquitoReason; label: string }[] = [
 
 function reasonLabel(r: FiniquitoReason): string {
   return REASONS.find((x) => x.value === r)?.label ?? r;
-}
-
-function fmtCLP(n: number): string {
-  return new Intl.NumberFormat("es-CL", {
-    style: "currency",
-    currency: "CLP",
-    maximumFractionDigits: 0,
-  }).format(n);
 }
 
 export function FiniquitosView({
