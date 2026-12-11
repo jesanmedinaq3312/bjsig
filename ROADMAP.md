@@ -8,41 +8,43 @@
 - [x] Repetir verificaciones finales: ocho tamaños, fotos, controles, 79 pruebas y lint.
 - [x] Publicar el avance en el PR #7; fusionado en `main`. Siguen pendientes los checks autenticados/RLS de Iteración 4.
 
-**Actualizado:** 9 de diciembre de 2026. **Ámbito:** código local, migraciones versionadas y verificaciones históricas de catálogo del proyecto `BJSIG`. Esta continuación consultó metadatos de proyectos/organización/costo, pero no esquema ni filas; no modificó Supabase remoto. No constituye una auditoría legal ni una validación completa con identidades sintéticas.
+**Actualizado:** 10 de diciembre de 2026. **Ámbito:** código local, migraciones versionadas y verificaciones históricas de catálogo del proyecto `BJSIG`. La revisión remota del 9 de diciembre consultó metadatos de proyectos/organización/costo, pero no esquema ni filas; no modificó Supabase. No constituye una auditoría legal ni una validación completa con identidades sintéticas.
 
-## Regla permanente de costo para agentes
+## Estado de Supabase y costo — actualización del 10 de diciembre de 2026
 
-El usuario no pagará Supabase. No crear ni intentar proyectos o branches que generen cargos, no subir el plan ni habilitar recursos billables. Si el límite gratuito bloquea staging, parar y usar pruebas locales, no volver a intentar una alternativa pagada. La creación de un segundo proyecto fue rechazada por el límite gratuito de la organización. Supabase cotizó un branch a US$0,01344 por hora y el usuario lo rechazó. No se creó ningún recurso ni hubo cargos. Estas instrucciones también están en [`AGENTS.md`](AGENTS.md).
+BJSIG tiene una sola rama Supabase, `main`; no existe una segunda rama ni staging. El propietario indica que el proyecto aún no tiene datos reales y autoriza desarrollo, cambios de esquema/datos, fixtures sintéticos, migraciones de prueba y validaciones sobre `main`. Esta autorización reemplaza las instrucciones anteriores que prohibían trabajar o probar contra el proyecto. Si aparecen datos reales o cambia la autorización, pausar las escrituras de prueba y revisar el alcance. No crear otro proyecto/branch, subir el plan ni habilitar servicios con costo sin autorización explícita. La instrucción de usar Supabase `main` no cambia el flujo Git: el código se publica por rama y PR.
 
-`BJSIG` es producción y no se usa para fixtures, migraciones ni pruebas. Para trabajo sin costo, usar SQLite local sólo como modelo contractual con datos sintéticos. SQLite no ejecuta PostgreSQL RLS ni Supabase Auth, así que esos resultados no prueban RLS. Si no existe un PostgreSQL local gratuito y aislado, dejar la validación RLS pendiente.
+SQLite sigue siendo un modelo contractual; no ejecuta PostgreSQL RLS, `CREATE POLICY`, Supabase Auth ni claims JWT. Las pruebas SQLite no validan RLS. La validación remota actual puede ejecutarse con identidades y datos sintéticos en la única rama `main` conforme a la autorización del propietario. Los estados de pruebas registrados en secciones históricas reflejan las restricciones vigentes en sus fechas.
 
 ## Optimización de ExcelJS — 10 de diciembre de 2026
 
-**Avance acotado:** aislamiento de la carga inicial, **100 % verificado**; reducción del tamaño del chunk ExcelJS, **0 % implementado**. Estos porcentajes aplican sólo a esta iniciativa y no representan el avance general de BJSIG, cuyo porcentaje global se retiró por falta de metodología.
+**Avance acotado:** aislamiento de la carga inicial, **100 % verificado**; evaluación del umbral de warning, **100 % analizada / 0 % aplicada**; reducción del tamaño del chunk ExcelJS, **0 % implementado**. Estos porcentajes aplican sólo a esta iniciativa y no representan el avance general de BJSIG, cuyo porcentaje global se retiró por falta de metodología.
 
 - [x] Confirmar que los dos exportadores usan `import("exceljs")` dentro de las acciones de exportación.
 - [x] Confirmar con build limpio que `exceljs.min-*.js` es un chunk dinámico separado de `index-*.js` y `BjsigApp-*.js`: 929,56 kB minificado y 256,44 kB gzip.
 - [x] Probar `build.rolldownOptions.output.codeSplitting.groups` en Vite 8/Rolldown 1.2.1. La regla renombró el chunk a `exceljs-*.js`, pero no redujo sus bytes. Un build de control desde `main` limpio también genera `rolldown-runtime-*.js` (1,10 kB; 0,62 kB gzip), por lo que no se atribuye ese asset a la regla experimental. No se conservó una configuración manual sin beneficio medible.
+- [x] Evaluar `vite.build.chunkSizeWarningLimit: 1000`: eliminaría el warning actual porque el límite se mide en kB minificados y ExcelJS es 929,56 kB. El valor se aplica a todos los chunks, no sólo a ExcelJS, y no cambia los bytes entregados.
+- [ ] Decidir si se acepta el límite global de 1000 kB. Si se aplica, comprobar el reporte completo de chunks para asegurar que no oculte warnings relevantes de otras dependencias.
 - [ ] Evaluar un escritor XLSX ligero sólo para `BackupService.toExcel`, que no necesita estilos ni imágenes; conservar ExcelJS para el reporte con marca hasta validar una alternativa compatible.
 - [ ] Comparar bytes de build y transferencia comprimida, y probar libros multihoja en Excel y LibreOffice antes de cambiar dependencias o formatos.
 
-**Criterio de cierre:** ExcelJS no forma parte del bundle cliente inicial; cualquier alternativa reduce de forma medible la transferencia del flujo de exportación y conserva los datos requeridos. No elevar `chunkSizeWarningLimit` para ocultar el aviso. Diagnóstico: [`docs/VITE_VITEST_WARNING_TRIAGE.md`](docs/VITE_VITEST_WARNING_TRIAGE.md).
+**Criterio de cierre:** ExcelJS no forma parte del bundle cliente inicial; cualquier alternativa reduce de forma medible la transferencia del flujo de exportación y conserva los datos requeridos. Si se eleva `chunkSizeWarningLimit`, documentarlo como política global de avisos, no como optimización del bundle. Diagnóstico: [`docs/VITE_VITEST_WARNING_TRIAGE.md`](docs/VITE_VITEST_WARNING_TRIAGE.md).
 
 ## Iteración activa — 4. Autorización Dev Team, evidencia remota y pruebas multi-tenant
 
-**Estado:** iniciada. No se aplicarán migraciones ni cambios de acceso en `BJSIG`. No crear staging remoto ni modificar billing. Los casos SQLite son una simulación; la validación autenticada/RLS queda pendiente si no hay PostgreSQL local gratuito.
+**Estado:** iniciada. El propietario autoriza validaciones de desarrollo con datos sintéticos en la única rama Supabase `main`, que según su información aún no contiene datos reales. Esto no significa que las migraciones estén aplicadas ni habilita costos/branches adicionales. Los casos SQLite siguen siendo una simulación; no cuentan como prueba PostgreSQL RLS.
 
 ### Iteración 4 — objetivos y puertas de salida
 
-**Objetivo:** convertir la regla de acceso del portal trabajador en un contrato verificable y preparar pruebas locales positivas/negativas de aislamiento tenant. El inventario remoto histórico ya está documentado; no volver a consultar esquema/filas de `BJSIG` para validar pruebas.
+**Objetivo:** convertir la regla de acceso del portal trabajador en un contrato verificable y preparar pruebas positivas/negativas de aislamiento tenant. El inventario remoto histórico ya está documentado; las validaciones de prueba pueden usar la rama Supabase `main` con datos sintéticos conforme a la autorización vigente.
 
 - [x] **Contrato de producto:** resolver “Dev Team-only” como administración, configuración, soporte y previsualización cruzada exclusiva del Dev Team; el worker conserva sólo su portal/RUT propio dentro del tenant activo. Documentado en [`docs/authorization-contract.md`](docs/authorization-contract.md).
 - [x] **Inventario remoto:** obtener sólo catálogo de funciones, versiones, grants, tablas, columnas `tenant_id` y políticas RLS; comparar `worker-auth`, `worker-gdpr`, `harassment-report-submit` y `honeytoken-check` con las fuentes locales y registrar diferencias en [`docs/ITERATION5_REMOTE_CATALOG_INVENTORY.md`](docs/ITERATION5_REMOTE_CATALOG_INVENTORY.md). La migración de Iteración 4 no aparece aplicada y las funciones remotas permanecen sin cambios.
 - [x] **Matriz de autorización:** documentar actores, rutas, operaciones, límites tenant/RUT y casos T01–T16 para dos tenants sintéticos en [`docs/ITERATION4_AUTHORIZATION_MATRIX.md`](docs/ITERATION4_AUTHORIZATION_MATRIX.md).
 - [x] **Implementación local:** preparar `worker_portal_access_allowed`, `authorize_worker_portal` y políticas RLS restrictivas para solicitudes, QR y reportes/rectificaciones de asistencia.
 - [ ] **Pruebas locales:** preparar un modelo contractual SQLite con tenants, RUTs y asignaciones sintéticas según [`docs/ITERATION4_SHIFT_ASSIGNMENT_RLS_TEST_PLAN.md`](docs/ITERATION4_SHIFT_ASSIGNMENT_RLS_TEST_PLAN.md). No contar esos resultados como prueba PostgreSQL RLS.
-- [ ] **Barrera CI:** mantener typecheck, lint, unitarios, build y pruebas offline reproducibles; no habilitar `tenant-e2e` ni `tenant-rls-catalog` con secretos de `BJSIG`. El job público `public-e2e` ya quedó separado y ejecutó 42/42 pruebas localmente el 28 de noviembre de 2026 con endpoints ficticios.
-- [ ] **Decisión de despliegue:** sólo después de completar el inventario, la matriz y las pruebas mostrar el SQL/Edge diff exacto, impacto, verificación y rollback para aprobación explícita. No desplegar por el mero hecho de cerrar esta iteración.
+- [ ] **Barrera CI:** mantener typecheck, lint, unitarios, build y pruebas offline reproducibles. Los jobs `tenant-e2e` y `tenant-rls-catalog` pueden habilitarse con credenciales QA y datos sintéticos en Supabase `main`; siguen pendientes de configuración y ejecución. El job público `public-e2e` ya quedó separado y ejecutó 42/42 pruebas localmente el 28 de noviembre de 2026 con endpoints ficticios.
+- [ ] **Cambios y despliegue:** la autorización vigente permite cambios de desarrollo y prueba en el esquema/datos de Supabase `main`. Antes de desplegar cambios de comportamiento de la aplicación, documentar el diff, impacto, verificación y rollback. No dar por desplegado un cambio por el mero hecho de cerrar esta iteración.
 
 **Criterio de cierre:** contrato de producto aprobado, inventario local/remoto con diferencias explicadas, matriz de acceso revisada, pruebas aisladas reproducibles y plan de despliegue/rollback presentado. La iteración no se marcará cerrada por tener sólo cambios de frontend o por una lectura superficial del catálogo.
 
@@ -52,7 +54,7 @@ El usuario no pagará Supabase. No crear ni intentar proyectos o branches que ge
 
 **Estado actual de CI:** el run de `main` [47870448542](https://github.com/jesanmedinaq3312/bjsig/actions/runs/47870448542), sobre `683e612`, pasó `checks` y `public-e2e`; los dos jobs tenant se omitieron sin pasos. En el run más reciente del PR #26 [48360448487](https://github.com/jesanmedinaq3312/bjsig/actions/runs/48360448487), `public-e2e` pasó, ambos jobs tenant se omitieron y `checks` falló en `bun audit --production`. El hallazgo fue `unzipper@0.10.14`, transitivo por `exceljs`, con severidad alta ([GHSA-2756-j7rr-9464](https://github.com/advisories/GHSA-2756-j7rr-9464)); este fallo es independiente del cambio documental.
 
-**Configuración de Actions y costo:** GitHub no muestra variables, secretos de repositorio ni Environments. Los toggles `MULTITENANT_E2E_ENABLED` y `SUPABASE_RLS_AUDIT_ENABLED` permanecen sin habilitar. No se deben activar para apuntar a `BJSIG`, ni crear un entorno Supabase pagado para activarlos. La integración `gh` devolvió HTTP 403; My Browser permitió confirmar que esos recursos de Actions no están configurados.
+**Configuración de Actions y costo — revisión del 9 de diciembre:** GitHub no mostró variables, secretos de repositorio ni Environments. En esa fecha, los toggles `MULTITENANT_E2E_ENABLED` y `SUPABASE_RLS_AUDIT_ENABLED` estaban deshabilitados. La autorización posterior del propietario permite usarlos contra `main` con identidades sintéticas; siguen pendientes de configuración y no requieren crear un entorno Supabase pagado. La integración `gh` devolvió HTTP 403; My Browser permitió confirmar que esos recursos de Actions no estaban configurados en esa revisión.
 
 **Hallazgos y correcciones propuestas:** `tenant-e2e` cubre navegación admin/developer, no lectura de asignaciones por worker. `tenant-rls-catalog` sólo comprueba que RLS esté habilitado en tablas públicas con `tenant_id`; no evalúa las policies ni su comportamiento. El wrapper `scripts/audit-tenant-rls.sh` estaba versionado como `100644`; el PR #26 propone cambiarlo a `100755`. `main` conserva el modo anterior hasta que se revise y fusione el PR.
 
@@ -62,25 +64,25 @@ El usuario no pagará Supabase. No crear ni intentar proyectos o branches que ge
 
 **Próximos pasos:**
 1. Implementar y ejecutar el modelo contractual SQLite sin red ni secretos.
-2. Dejar `tenant-e2e` y `tenant-rls-catalog` omitidos; no intentar recursos billables ni tocar billing.
-3. Usar PostgreSQL local para RLS sólo si ya está disponible sin costo; si no, registrar la validación como pendiente.
+2. Configurar `tenant-e2e` y `tenant-rls-catalog` con credenciales QA y datos sintéticos para Supabase `main`, si se implementan esos jobs; no crear recursos billables ni tocar billing.
+3. Ejecutar RLS en PostgreSQL local gratuito o en Supabase `main` con identidades sintéticas bajo la autorización vigente; si falta configuración, registrar la validación como pendiente.
 4. Resolver el hallazgo de `unzipper` por separado antes de exigir que el check `checks` quede verde.
 
 ### Instrucción directa para el próximo agente
 
 
-Parte del `main` vigente. Sigue [`AGENTS.md`](AGENTS.md): el usuario no pagará Supabase; no intentes crear recursos billables, hacer upgrade ni tocar billing. Implementa sólo el modelo SQLite offline y descríbelo como simulación contractual, no como prueba RLS. No habilites los jobs remotos ni apuntes a `BJSIG`. Si hace falta RLS real y no hay PostgreSQL local gratuito, deja esa validación pendiente. No uses `service_role` como actor RLS ni hagas push directo a `main`; publica cambios en una rama/PR para revisión.
+Parte del `main` Git vigente. Sigue [`AGENTS.md`](AGENTS.md): Supabase sólo tiene la rama `main`; el propietario indica que aún no hay datos reales y autoriza pruebas/migraciones de prueba con datos sintéticos allí. No crear otra rama/proyecto ni recursos billables. Habilita jobs remotos sólo con credenciales QA sintéticas; SQLite es una simulación contractual, no prueba RLS. No uses `service_role` como actor RLS ni hagas push directo a Git `main`; publica cambios de código en rama/PR.
 
-## Iteración 5 — planificada: validación local sin costo
+## Iteración 5 — planificada: validación tenant local o en Supabase main
 
-**Estado:** planificada, no activa. Depende del cierre verificable de Iteración 4. El alcance es SQLite contractual offline; no contempla recursos Supabase pagados ni pruebas contra `BJSIG`. El detalle está en [`docs/ITERATION5_PLAN.md`](docs/ITERATION5_PLAN.md).
+**Estado:** planificada, no activa. Depende del cierre verificable de Iteración 4. El alcance incluye SQLite contractual offline y puede incorporar validación PostgreSQL RLS contra Supabase `main` con identidades sintéticas, bajo la autorización vigente. No contempla recursos Supabase pagados. El detalle está en [`docs/ITERATION5_PLAN.md`](docs/ITERATION5_PLAN.md).
 
 - [ ] Implementar fixtures sintéticos en SQLite en memoria y ejecutar los casos de tenant/RUT.
 - [ ] Añadir un job CI offline sin secretos para ese modelo, cuando exista el test.
-- [ ] Mantener apagados los jobs remotos que requieren Supabase y credenciales QA.
-- [ ] Ejecutar pruebas RLS PostgreSQL sólo con un runtime local gratuito disponible; no crear infraestructura remota.
+- [ ] Mantener los jobs remotos apagados hasta configurarlos con credenciales QA sintéticas.
+- [ ] Ejecutar pruebas RLS PostgreSQL en runtime local gratuito o en Supabase `main` bajo la autorización vigente; no crear infraestructura remota.
 
-**Puerta de salida:** los casos del modelo SQLite pasan y se reportan como simulación. Eso no cierra RLS. Si no hay PostgreSQL local para sesiones autenticadas, declarar la validación RLS pendiente. Ningún resultado habilita despliegue a producción.
+**Puerta de salida:** los casos del modelo SQLite pasan y se reportan como simulación. Eso no cierra RLS. Completar además una prueba PostgreSQL con sesiones autenticadas en local o en Supabase `main` con datos sintéticos; si no se ejecuta, declarar RLS pendiente. Ningún resultado de prueba confirma por sí solo un despliegue.
 
 ### Iteración 1 — cuentas de plataforma
 
