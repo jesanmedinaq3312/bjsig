@@ -7,7 +7,9 @@ import {
   logAction,
   jsonResponse,
   findAuthUserByEmail,
+  isValidEmail,
   meetsWorkerPasswordPolicy,
+  normalizeEmail,
   WORKER_PASSWORD_POLICY_MESSAGE,
   workerLoginRateLimitKey,
 } from "../../_shared/worker-auth-utils.ts";
@@ -25,13 +27,11 @@ export async function handleChangePassword(
   }
   const jwt = authHeader.replace("Bearer ", "");
 
-  const email = String(body?.email ?? "")
-    .toLowerCase()
-    .trim();
+  const email = normalizeEmail(body?.email);
   const currentPassword = String(body?.current_password ?? "");
   const newPassword = String(body?.new_password ?? "");
 
-  if (!email || !currentPassword || !newPassword) {
+  if (!isValidEmail(email) || !currentPassword || !newPassword) {
     return jsonResponse(
       corsHeaders,
       { error: "Email, contraseña actual y nueva contraseña son obligatorios." },
@@ -71,7 +71,7 @@ export async function handleChangePassword(
   const { data: allowed, error: allowErr } = await svc
     .from("allowed_emails")
     .select("role, active, must_change_password, tenant_id")
-    .ilike("email", email)
+    .eq("email", email)
     .maybeSingle();
   if (allowErr) throw allowErr;
   if (!allowed) {
@@ -104,7 +104,7 @@ export async function handleChangePassword(
   await svc
     .from("allowed_emails")
     .update({ must_change_password: false, password_set_at: new Date().toISOString() })
-    .ilike("email", email)
+    .eq("email", email)
     .eq("tenant_id", allowed.tenant_id);
 
   await recordLoginAttempt(svc, rateLimitKey, ip, true, allowed.tenant_id ?? null);

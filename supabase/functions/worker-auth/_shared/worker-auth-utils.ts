@@ -4,15 +4,25 @@ import {
   PASSWORD_POLICY_MESSAGE,
   PASSWORD_SYMBOLS,
 } from "../../_shared/password-policy.ts";
+export { findAuthUserByEmail } from "../../_shared/auth-users.ts";
 
 export const RATE_LIMIT_MAX_ATTEMPTS = 5;
 export const RATE_LIMIT_WINDOW_MIN = 15;
+export const LOGIN_FAILURE_IP_MAX_ATTEMPTS = 100;
 export const RUT_CHECK_MAX_ATTEMPTS = 3;
 export const RUT_CHECK_IP_MAX_ATTEMPTS = 10;
 export const DEFAULT_PASSWORD_EXPIRY_HOURS = 72;
 export const WORKER_PASSWORD_SYMBOLS = PASSWORD_SYMBOLS;
 export const WORKER_PASSWORD_POLICY_MESSAGE = PASSWORD_POLICY_MESSAGE;
 export const meetsWorkerPasswordPolicy = meetsPasswordPolicy;
+
+export function normalizeEmail(value: unknown): string {
+  return typeof value === "string" ? value.trim().toLowerCase() : "";
+}
+
+export function isValidEmail(email: string): boolean {
+  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
 
 export function generateRandomPassword(length = 16): string {
   if (length < 4) throw new Error("PASSWORD_LENGTH_TOO_SHORT");
@@ -191,35 +201,6 @@ export async function logAction(
   } catch {
     /* logging must never block the action */
   }
-}
-
-export interface AuthUser {
-  id: string;
-  email: string;
-  created_at?: string;
-  banned_until?: string;
-}
-
-/**
- * Find a single auth user by email. Paginates through all users since
- * listUsers does not support server-side email filtering.
- */
-export async function findAuthUserByEmail(
-  svc: SupabaseClient,
-  email: string,
-): Promise<AuthUser | undefined> {
-  const cleanEmail = email.toLowerCase().trim();
-  let page = 1;
-  const perPage = 200;
-  while (true) {
-    const { data, error } = await svc.auth.admin.listUsers({ page, perPage });
-    if (error) throw error;
-    const found = data.users.find((u) => u.email === cleanEmail);
-    if (found) return found as AuthUser;
-    if (data.users.length < perPage) break;
-    page++;
-  }
-  return undefined;
 }
 
 export async function sha256(text: string): Promise<string> {

@@ -13,11 +13,11 @@
 
 ## Supabase environment and test authorization
 
-As of 10 December 2026, BJSIG has one Supabase branch: `main`. There is no second or staging branch. The owner reports that the project currently contains no real data and authorizes development, schema/data changes, synthetic test fixtures, test migrations, and validation against this `main` branch. This replaces earlier instructions that prohibited working or testing against the existing project. Keep test activity distinguishable from application deployment, and clean up synthetic fixtures when practical. If real data are introduced or the owner changes this authorization, stop and clarify before further test writes.
+As of 11 December 2026, BJSIG has one Supabase branch: `main`. There is no second or staging branch. Do not use this instance for tests, synthetic fixtures, E2E, RLS, or runtime validation. A production correction migration may be applied only after explicit owner approval for that exact migration and local validation. The owner reports that the project currently contains no real data, but that does not authorize test writes. If the data state or approval changes, clarify the scope before further operations.
 
-Do not create another Supabase project or branch, upgrade the plan, enable billable features, or incur costs without new explicit authorization. The prior free-project limit and paid-branch quote explain why this repo has no staging branch; they do not prohibit the currently authorized work on `main`.
+Do not create another Supabase project or branch, upgrade the plan, enable billable features, or incur costs without new explicit authorization. The prior free-project limit and paid-branch quote explain why this repo has no staging branch.
 
-SQLite may be used locally with synthetic data as a **contract model** for tenant/RUT cases. SQLite does not run PostgreSQL RLS, `CREATE POLICY`, Supabase Auth, or JWT claims. SQLite results do not validate RLS or prove that a migration works. For remote RLS tests, use synthetic QA identities/data on Supabase `main` under the current owner authorization; never use `service_role` as the test actor. CI tenant jobs may be enabled only with QA credentials and synthetic test data, not real-user credentials.
+SQLite may be used locally with synthetic data as a **contract model** for tenant/RUT cases. SQLite does not run PostgreSQL RLS, `CREATE POLICY`, Supabase Auth, or JWT claims. SQLite results do not validate RLS or prove that a migration works. Do not run remote RLS/E2E tests against the sole Supabase `main` instance; never use `service_role` as a test actor. CI tenant jobs must remain disabled unless an isolated test environment is explicitly authorized.
 
 The Supabase `main` instruction concerns the database environment only. Source-code changes still must not be pushed directly to Git `main`; use a Git branch and PR as stated below.
 

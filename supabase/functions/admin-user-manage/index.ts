@@ -1,11 +1,9 @@
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { getCorsHeaders, isOriginAllowed } from "../_shared/auth.ts";
 import {
-  type Actor,
   actorFrom,
   canGrantTenantRole,
   canManageAccount,
-  canResetExistingIdentity,
   canUseUserAdmin,
   type Decision,
   listScope,
@@ -13,6 +11,7 @@ import {
 } from "../_shared/authz.ts";
 import { checkGpsSessionAccess } from "../_shared/gps-gate.ts";
 import { isPreauthorizedCompanyOwner } from "./_shared/provisioning.ts";
+import { createAuthUserIfMissing, findAuthUserByEmail } from "../_shared/auth-users.ts";
 import {
   meetsPasswordPolicy,
   PASSWORD_POLICY_MESSAGE,
@@ -43,20 +42,6 @@ const password = (n = 16) => {
   }
   return chars.join("");
 };
-async function authUserByEmail(svc: SupabaseClient, email: string) {
-  let page = 1;
-  while (true) {
-    const { data, error } = await svc.auth.admin.listUsers({
-      page,
-      perPage: 200,
-    });
-    if (error) throw error;
-    const found = data.users.find((u) => u.email?.toLowerCase() === email);
-    if (found) return found;
-    if (data.users.length < 200) return undefined;
-    page++;
-  }
-}
 async function targetInfo(svc: SupabaseClient, email: string) {
   const [{ data: ae }, { data: ms }] = await Promise.all([
     svc.from("allowed_emails").select("role, tenant_id").eq("email", email),
@@ -78,40 +63,6 @@ async function targetInfo(svc: SupabaseClient, email: string) {
         rows.filter((r) => r.role !== "developer" && r.tenant_id).map((r) => r.tenant_id as string),
       ),
     ],
-  };
-}
-async function ensureAuthUser(svc: SupabaseClient, actor: Actor, email: string, supplied?: string) {
-  const existing = await authUserByEmail(svc, email);
-  if (existing) {
-    const d = canResetExistingIdentity(actor, email, await targetInfo(svc, email));
-    if (!d.ok) {
-      return { id: existing.id, temporaryPassword: undefined, reused: true };
-    }
-    const next = supplied || password();
-    if (!meetsPasswordPolicy(next)) throw new Error("PASSWORD_POLICY");
-    const { error } = await svc.auth.admin.updateUserById(existing.id, {
-      password: next,
-      email_confirm: true,
-    });
-    if (error) throw error;
-    return {
-      id: existing.id,
-      temporaryPassword: supplied ? undefined : next,
-      reused: true,
-    };
-  }
-  const next = supplied || password();
-  if (!meetsPasswordPolicy(next)) throw new Error("PASSWORD_POLICY");
-  const { data, error } = await svc.auth.admin.createUser({
-    email,
-    password: next,
-    email_confirm: true,
-  });
-  if (error || !data.user) throw error || new Error("AUTH_CREATE_FAILED");
-  return {
-    id: data.user.id,
-    temporaryPassword: supplied ? undefined : next,
-    reused: false,
   };
 }
 Deno.serve(async (req) => {
@@ -244,11 +195,18 @@ Deno.serve(async (req) => {
         if (targetRole === "superadmin" && actor.kind !== "superadmin") {
           return json({ error: "SUPERADMIN_PROTECTED" }, 403);
         }
-        const a = await ensureAuthUser(svc, actor, target, suppliedPassword);
+        const a = await createAuthUserIfMissing(
+          svc,
+          target,
+          suppliedPassword,
+          password,
+          meetsPasswordPolicy,
+        );
         return json({
           success: true,
           user_id: a.id,
           temporary_password: a.temporaryPassword,
+          existing_identity: a.reused,
           message: "Developer creado. Configura sus empresas y permisos.",
         });
       }
@@ -276,7 +234,13 @@ Deno.serve(async (req) => {
         _permissions: body.permissions ?? {},
       });
       if (error) return json({ error: "PROVISION_DENIED" }, 403);
-      const a = await ensureAuthUser(svc, actor, target, suppliedPassword);
+      const a = await createAuthUserIfMissing(
+        svc,
+        target,
+        suppliedPassword,
+        password,
+        meetsPasswordPolicy,
+      );
       return json({
         success: true,
         user_id: a.id,
@@ -320,13 +284,21 @@ Deno.serve(async (req) => {
       // temporary password. Permit only the exact same worker access to be retried.
       const [
         { data: existingAccess, error: accessError },
+        { data: crossTenantAccess, error: crossTenantError },
         { data: membership, error: membershipError },
       ] = await Promise.all([
         svc
           .from("allowed_emails")
           .select("role, tenant_id, worker_rut")
           .eq("email", target)
+          .eq("tenant_id", t.tenantId)
           .maybeSingle(),
+        svc
+          .from("allowed_emails")
+          .select("tenant_id")
+          .eq("email", target)
+          .neq("tenant_id", t.tenantId)
+          .limit(1),
         svc
           .from("tenant_memberships")
           .select("role")
@@ -335,15 +307,14 @@ Deno.serve(async (req) => {
           .maybeSingle(),
       ]);
       if (accessError) throw accessError;
+      if (crossTenantError) throw crossTenantError;
       if (membershipError) throw membershipError;
       const existingRut = String(existingAccess?.worker_rut ?? "")
         .replace(/[.\s-]/g, "")
         .toUpperCase();
       if (
-        existingAccess &&
-        (existingAccess.role !== "worker" ||
-          existingAccess.tenant_id !== t.tenantId ||
-          existingRut !== worker.rut)
+        crossTenantAccess?.length ||
+        (existingAccess && (existingAccess.role !== "worker" || existingRut !== worker.rut))
       ) {
         return json({ error: "EMAIL_ALREADY_AUTHORIZED" }, 409);
       }
@@ -361,7 +332,13 @@ Deno.serve(async (req) => {
         },
       });
       if (error) return json({ error: "PROVISION_DENIED" }, 403);
-      const a = await ensureAuthUser(svc, actor, target, suppliedPassword);
+      const a = await createAuthUserIfMissing(
+        svc,
+        target,
+        suppliedPassword,
+        password,
+        meetsPasswordPolicy,
+      );
       return json({
         success: true,
         user_id: a.id,
@@ -377,7 +354,7 @@ Deno.serve(async (req) => {
       const info = await targetInfo(svc, target);
       const r = denied(canManageAccount(actor, target, info));
       if (r) return r;
-      const found = await authUserByEmail(svc, target);
+      const found = await findAuthUserByEmail(svc, target);
       if (!found) {
         return json({ error: "No se encontró el usuario en Auth." }, 404);
       }
@@ -393,29 +370,76 @@ Deno.serve(async (req) => {
         return json({ success: true, message: "Contraseña actualizada." });
       }
       if (action === "delete_user") {
-        const { error } = await svc.auth.admin.deleteUser(found.id);
-        if (error) throw error;
-        const deleteQuery = svc.from("allowed_emails").delete().eq("email", target);
-        const scopedDeleteQuery =
-          actor.kind === "superadmin"
-            ? deleteQuery
-            : deleteQuery.in("tenant_id", actor.devTenantIds);
-        const { error: deleteError } = await scopedDeleteQuery;
-        if (deleteError) throw deleteError;
+        const tenantIds = actor.kind === "superadmin" ? null : actor.devTenantIds;
+        if (
+          tenantIds &&
+          (!tenantIds.length || info.tenantIds.some((id) => !tenantIds.includes(id)))
+        ) {
+          return json({ error: "TENANT_SCOPE_REQUIRED" }, 403);
+        }
+        const allowedReadQuery = svc
+          .from("allowed_emails")
+          .select("tenant_id, active")
+          .eq("email", target);
+        const membershipReadQuery = svc
+          .from("tenant_memberships")
+          .select("tenant_id, active")
+          .eq("user_email", target);
+        const [
+          { data: allowedRows, error: allowedReadError },
+          { data: membershipRows, error: membershipReadError },
+        ] = await Promise.all([
+          tenantIds ? allowedReadQuery.in("tenant_id", tenantIds) : allowedReadQuery,
+          tenantIds ? membershipReadQuery.in("tenant_id", tenantIds) : membershipReadQuery,
+        ]);
+        if (allowedReadError) throw allowedReadError;
+        if (membershipReadError) throw membershipReadError;
+        const restoreAccess = async () => {
+          for (const row of allowedRows ?? []) {
+            const { error } = await svc
+              .from("allowed_emails")
+              .update({ active: row.active })
+              .eq("email", target)
+              .eq("tenant_id", row.tenant_id);
+            if (error) throw error;
+          }
+          for (const row of membershipRows ?? []) {
+            const { error } = await svc
+              .from("tenant_memberships")
+              .update({ active: row.active })
+              .eq("user_email", target)
+              .eq("tenant_id", row.tenant_id);
+            if (error) throw error;
+          }
+        };
+        const allowedDisableQuery = svc
+          .from("allowed_emails")
+          .update({ active: false })
+          .eq("email", target);
+        const membershipDisableQuery = svc
+          .from("tenant_memberships")
+          .update({ active: false })
+          .eq("user_email", target);
+        const [{ error: allowedDisableError }, { error: membershipDisableError }] =
+          await Promise.all([
+            tenantIds ? allowedDisableQuery.in("tenant_id", tenantIds) : allowedDisableQuery,
+            tenantIds ? membershipDisableQuery.in("tenant_id", tenantIds) : membershipDisableQuery,
+          ]);
+        if (allowedDisableError || membershipDisableError) {
+          await restoreAccess();
+          throw allowedDisableError || membershipDisableError;
+        }
+        const { error: deleteError } = await svc.auth.admin.deleteUser(found.id);
+        if (deleteError) {
+          await restoreAccess();
+          throw deleteError;
+        }
         return json({ success: true });
       }
       const { error } = await svc.auth.admin.updateUserById(found.id, {
         ban_duration: action === "ban" ? "876000h" : "none",
       });
       if (error) throw error;
-      const updateQuery = svc
-        .from("allowed_emails")
-        .update({ active: action === "unban" })
-        .eq("email", target);
-      const scopedUpdateQuery =
-        actor.kind === "superadmin" ? updateQuery : updateQuery.in("tenant_id", actor.devTenantIds);
-      const { error: updateError } = await scopedUpdateQuery;
-      if (updateError) throw updateError;
       return json({ success: true });
     }
     return json({ error: `Acción no reconocida: ${action}` }, 400);

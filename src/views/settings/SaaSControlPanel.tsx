@@ -1401,27 +1401,20 @@ export function SaaSControlPanel() {
     setBusy(true);
     const email = devTeamForm.email.trim().toLowerCase();
     try {
-      const { data: authData, error: authListError } = await callEdgeFunction<{
-        auth_users: { email: string; banned: boolean }[];
-      }>("admin-user-manage", { action: "list_users" });
-      if (authListError) throw new Error(authListError);
-      const authUser = authData?.auth_users?.find((user) => user.email.toLowerCase() === email);
-      if (!authUser) {
-        const { error } = await callEdgeFunction("admin-user-manage", {
-          action: "create_user",
-          email,
-          role: "developer",
-          ...(devTeamForm.password.trim() ? { password: devTeamForm.password.trim() } : {}),
-          permissions: devTeamForm.permissions,
-        });
-        if (error) throw new Error(error);
-      } else if (devTeamForm.password.trim()) {
-        const { error } = await callEdgeFunction("admin-user-manage", {
-          action: "set_password",
-          email,
-          password: devTeamForm.password.trim(),
-        });
-        if (error) throw new Error(error);
+      const { data: created, error: createError } = await callEdgeFunction<{
+        existing_identity?: boolean;
+      }>("admin-user-manage", {
+        action: "create_user",
+        email,
+        role: "developer",
+        ...(devTeamForm.password.trim() ? { password: devTeamForm.password.trim() } : {}),
+        permissions: devTeamForm.permissions,
+      });
+      if (createError) throw new Error(createError);
+      if (created?.existing_identity) {
+        throw new Error(
+          "Ya existe una identidad Auth para este correo. No se cambió su contraseña; usa otro correo o gestiona esa identidad por separado.",
+        );
       }
       const authAction = devTeamForm.active ? "unban" : "ban";
       const { error: banError } = await callEdgeFunction("admin-user-manage", {

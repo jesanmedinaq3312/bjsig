@@ -1,10 +1,6 @@
 import { callEdgeFunction } from "./edgeFunctions";
 import { supabase } from "./supabase";
-import {
-  generateTemporaryPassword,
-  meetsPasswordPolicy,
-  PASSWORD_POLICY_MESSAGE,
-} from "./passwordPolicy";
+import { meetsPasswordPolicy, PASSWORD_POLICY_MESSAGE } from "./passwordPolicy";
 import type { TenantStaffRole } from "./roleHierarchy";
 
 export interface ProvisionTenantUserInput {
@@ -36,12 +32,11 @@ export async function provisionTenantUser(
 
   const chosen = input.password?.trim();
   if (chosen && !meetsPasswordPolicy(chosen)) throw new Error(PASSWORD_POLICY_MESSAGE);
-  const generated = chosen ? undefined : generateTemporaryPassword();
 
   const { data, error } = await callEdgeFunction<ProvisionTenantUserResult>("admin-user-manage", {
     action: "create_user",
     email,
-    password: chosen || generated,
+    ...(chosen ? { password: chosen } : {}),
     role: input.role,
     permissions: input.permissions,
     tenant_id: input.tenantId,
@@ -62,7 +57,7 @@ export async function provisionTenantUser(
 
   return {
     ...(data ?? {}),
-    temporary_password: data?.temporary_password ?? generated,
+    temporary_password: data?.temporary_password,
     email,
   };
 }

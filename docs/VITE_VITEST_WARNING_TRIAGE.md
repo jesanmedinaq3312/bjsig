@@ -54,3 +54,15 @@ Vite permite configurar `build.chunkSizeWarningLimit`, en kB minificados. En la 
 - Deno no está instalado en el entorno local, así que los tests Deno no se ejecutaron allí. El job remoto `CI/checks` pasó, incluidas las verificaciones configuradas en ese workflow.
 - No se ejecutaron pruebas autenticadas/RLS contra Supabase. La rama de producción no se usó; `CI/tenant-e2e` y `CI/tenant-rls-catalog` se omitieron conforme a la falta de staging y a las variables de activación no configuradas.
 - El PR [#31](https://github.com/jesanmedinaq3312/bjsig/pull/31) quedó fusionado mediante merge commit `bcf13e399581b23903a182cc56098358bfcf7de4` después de pasar `CI/checks` y `CI/public-e2e`.
+
+## Revalidación local — 11 de diciembre de 2026
+
+En la rama `fix/auth-audit-hardening` se repitieron las verificaciones con los binarios locales, sin ejecutar tests remotos ni usar Supabase para pruebas:
+
+- `vite build`: aprobado. Continúa el aviso del plugin upstream `vite-tsconfig-paths` sobre `resolve.tsconfigPaths` nativo y el warning de chunks mayores a 500 kB asociado a ExcelJS y a chunks de servidor. La configuración Vite está envuelta/administrada por Lovable; no se añadió una supresión ni se cambió el umbral global. El warning de Nitro/Rolldown `inlineDynamicImports` no reapareció.
+- Vitest: **33 archivos, 112 pruebas aprobadas**. El resumen sobre instancias JSDOM es informativo; no se observó warning de `__dirname`.
+- `tsc --noEmit`: aprobado.
+- ESLint: repetido después de corregir el formato detectado y retirar el único warning `any`; terminó sin errores ni warnings.
+- Las pruebas Deno continúan sin ejecutar porque Deno no está instalado en este entorno.
+
+Por tanto, el ruido upstream de `vite-tsconfig-paths` y el aviso de tamaño del bundle no están corregidos: se documentan como pendientes con causa conocida, en lugar de ocultarlos. No se corrieron pruebas de Supabase, E2E autenticadas ni RLS en producción.

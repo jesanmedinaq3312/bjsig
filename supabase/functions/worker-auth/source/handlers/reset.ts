@@ -3,8 +3,10 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import {
   checkRateLimit,
   clientInfo,
+  isValidEmail,
   jsonResponse,
   logAction,
+  normalizeEmail,
   RATE_LIMIT_WINDOW_MIN,
   recordLoginAttempt,
   workerLoginRateLimitKey,
@@ -53,8 +55,8 @@ export async function handleRequestReset(
   corsHeaders: Record<string, string>,
   createAuthClient: ResetAuthClientFactory = createResetAuthClient,
 ): Promise<Response> {
-  const email = typeof body?.email === "string" ? body.email.toLowerCase().trim() : "";
-  if (!email || email.length > 254 || !/^[^\s@%_]+@[^\s@%_]+\.[^\s@%_]+$/.test(email)) {
+  const email = normalizeEmail(body?.email);
+  if (!isValidEmail(email)) {
     return jsonResponse(corsHeaders, GENERIC_SUCCESS);
   }
 
@@ -85,7 +87,7 @@ export async function handleRequestReset(
     const { data: allowed, error: allowErr } = await svc
       .from("allowed_emails")
       .select("role, active, tenant_id")
-      .ilike("email", email)
+      .eq("email", email)
       .maybeSingle();
     if (allowErr) throw allowErr;
 
