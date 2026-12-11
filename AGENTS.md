@@ -35,3 +35,7 @@ The Supabase `main` instruction concerns the database environment only. Source-c
 - Keep dynamic-SQL cross-tenant catalog reads restricted to `service_role` and invoke them only via authenticated server functions that verify non-anonymous platform-owner status and AAL2 MFA before using `supabaseAdmin`; this prevents client-side execution of privileged dynamic SQL while preserving multi-tenant governance counts.
 
 Do not push directly to `main`. Publish changes on a branch and PR for review.
+
+## SaaS panel architecture
+
+- Keep the tenant directory in `TenantDirectoryPanel` with explicit typed callbacks; the coordinator retains mutations, shared state and dialogs so visual extraction does not duplicate security or lifecycle logic.

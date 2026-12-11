@@ -18,3 +18,9 @@ saas-control-panel/
 4. Billing/cartera, monitoreo y equipo de desarrollo.
 
 `SaaSControlPanel.tsx` seguirá siendo el coordinador hasta que cada extracción tenga sus propias validaciones.
+
+## Directorio de empresas
+
+`components/TenantDirectoryPanel.tsx` reúne el directorio, la papelera y sus acciones visuales mediante propiedades y callbacks tipados. El coordinador conserva la creación, clonación, edición, cambios de ciclo de vida, entrada a empresas, confirmaciones, auditoría y modales compartidos.
+
+`components/TenantDirectoryPanel.test.tsx` comprueba los callbacks, los destinos de ciclo de vida, la separación de empresas archivadas y los bloqueos durante operaciones en curso o al intentar entrar a una empresa inactiva.

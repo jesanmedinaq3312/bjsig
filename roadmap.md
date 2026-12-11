@@ -19,3 +19,11 @@
 - [ ] Merge Pull Request #11 into `main` after maintainer approval.
 - [ ] Confirm the first scheduled report execution and validate its data sources.
 - [ ] Review weekly report findings and turn recurring storage or health issues into administrator actions.
+
+## Current iteration
+
+- [x] Extract the tenant directory presentation while preserving shared handlers and dialogs.
+- [x] Verify directory callback contracts (13 tests), run regression checks (125 tests), and confirm preview build/type checks.
+- [ ] Verify the signed-in tenant directory end-to-end (no authorized app session available in this sandbox).
+- [ ] Complete repository-wide lint (the formatting worker exceeded its time limit in this sandbox).
+- [ ] Deliver this iteration through a review branch and PR (requires repository publishing outside this sandbox).
