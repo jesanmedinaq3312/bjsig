@@ -7,6 +7,7 @@ import type {
   OperationalEvent,
   Plan,
   SaasBillingNotice,
+  SaasCarteraAccount,
   SaasInternalNotification,
   SaasOnboardingDelivery,
   SaasOnboardingProfile,
@@ -81,24 +82,7 @@ export function useSaasControlData() {
     permissions: Record<string, boolean | string[]>;
     tenant_ids: string[];
   } | null>(null);
-  const [cartera, setCartera] = useState<
-    Array<{
-      id: string;
-      tenant_id: string;
-      payment_status: string;
-      next_payment_date: string | null;
-      monthly_amount: number | null;
-      iva_amount: number | null;
-      notes: string | null;
-      company_rut: string | null;
-      legal_representative_name: string | null;
-      legal_representative_rut: string | null;
-      billing_email: string | null;
-      billing_phone: string | null;
-      billing_address: string | null;
-      payment_day: number | null;
-    }>
-  >([]);
+  const [cartera, setCartera] = useState<SaasCarteraAccount[]>([]);
   const [billingNotices, setBillingNotices] = useState<SaasBillingNotice[]>([]);
   const [onboardingProfiles, setOnboardingProfiles] = useState<SaasOnboardingProfile[]>([]);
   const [onboardingDeliveries, setOnboardingDeliveries] = useState<SaasOnboardingDelivery[]>([]);
