@@ -51,6 +51,23 @@ export interface CarteraForm {
   payment_day: string;
 }
 
+export interface SaasCarteraAccount {
+  id: string;
+  tenant_id: string;
+  payment_status: string;
+  next_payment_date: string | null;
+  monthly_amount: number | null;
+  iva_amount: number | null;
+  notes: string | null;
+  company_rut: string | null;
+  legal_representative_name: string | null;
+  legal_representative_rut: string | null;
+  billing_email: string | null;
+  billing_phone: string | null;
+  billing_address: string | null;
+  payment_day: number | null;
+}
+
 export interface SaasBillingNotice {
   id: string;
   tenant_id: string;
