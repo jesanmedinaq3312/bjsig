@@ -26,6 +26,7 @@ Estas capacidades no equivalen automáticamente a los formatos, plazos, firmas, 
 - Landing optimizada para móvil/tablet, con imágenes WebP adaptativas, aviso de privacidad compacto, vista de demostración y navegación responsive. Las cifras y datos de demostración deben identificarse como ilustrativos.
 - CI configurado para Bun y Deno: typecheck, lint, Vitest, pruebas de `worker-auth`, build y auditorías de dependencias. Las pruebas E2E autenticadas y la auditoría de RLS requieren variables y un entorno Supabase local/aislado sin costo; BJSIG no dispone de staging. Si ese entorno no está disponible, dejar esas validaciones pendientes y no ejecutarlas contra producción.
 - Dependabot está configurado para dependencias Bun.
+- ExcelJS ya se importa de forma dinámica y el build cliente lo emite en un chunk separado (`929,56 kB` minificado; `256,44 kB` gzip), fuera de `index-*.js` y `BjsigApp-*.js`. Una regla explícita `rolldownOptions.output.codeSplitting.groups` sólo cambió el nombre del chunk y no redujo sus bytes. El build limpio de `main` también genera `rolldown-runtime`; no se atribuye ese asset al experimento ni se conserva una regla manual sin beneficio medible. Ver [`docs/VITE_VITEST_WARNING_TRIAGE.md`](docs/VITE_VITEST_WARNING_TRIAGE.md) y [`ROADMAP.md`](ROADMAP.md).
 
 ### Estado reciente de asistencia y GPS
 

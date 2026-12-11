@@ -32,7 +32,11 @@ No se reprodujeron los warnings correspondientes en el build limpio actual, por 
 
 ### ExcelJS
 
-`src/lib/backup.ts` y `src/lib/exportExcel.ts` importan ExcelJS de forma dinámica. En el grafo generado, `exceljs.min` es un asset separado (`929.56 kB`, `256.44 kB` gzip); ni `index-*.js` ni `BjsigApp-*.js` contienen la librería. `exportExcel-*.js` es pequeño y remite al módulo dinámico. ExcelJS también queda como biblioteca del bundle servidor. La carga del cliente es bajo demanda; no se elevó el límite global ni se cambió de librería. La advertencia de tamaño permanece asociada a ese chunk, y cualquier reducción debe justificar compatibilidad de libros, estilos y formatos exportados.
+`src/lib/backup.ts` y `src/lib/exportExcel.ts` importan ExcelJS de forma dinámica. En el grafo generado, `exceljs.min` es un asset separado (`929.56 kB`, `256.44 kB` gzip); ni `index-*.js` ni `BjsigApp-*.js` contienen la librería. `exportExcel-*.js` es pequeño y remite al módulo dinámico. ExcelJS también queda como biblioteca del bundle servidor. La carga del cliente es bajo demanda; no se elevó el límite global ni se cambió de biblioteca. La advertencia de tamaño permanece asociada a ese chunk, y cualquier reducción debe justificar compatibilidad de libros, estilos y formatos exportados.
+
+#### Prueba posterior de agrupación explícita
+
+El 10 de diciembre de 2026 se comparó el build base con una regla de Rolldown `build.rolldownOptions.output.codeSplitting.groups` dirigida a `node_modules/exceljs/dist/exceljs.min.js`. El build base ya genera `exceljs.min-*.js` como dependencia dinámica independiente; los assets `BjsigApp-*.js` e `index-*.js` no contienen ExcelJS. La regla explícita sólo cambió el nombre a `exceljs-*.js` y no redujo el tamaño (`929.55 kB`, `256.44 kB` gzip). El asset compartido `rolldown-runtime-*.js` mide `1.10 kB` (`0.62 kB` gzip) y también aparece en el build de control desde un worktree limpio de `main`, así que no se atribuye a la regla. No se conservó configuración manual porque el split dinámico automático ya aísla ExcelJS y la agrupación no reduce bytes.
 
 ## Verificación posterior
 
