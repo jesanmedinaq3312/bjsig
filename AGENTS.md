@@ -11,17 +11,15 @@
 
 <!-- LOVABLE:END -->
 
-## Supabase cost and test boundary
+## Supabase environment and test authorization
 
-The owner will not pay for Supabase and explicitly asked agents not to try paid staging again. Do not create or attempt any Supabase project or branch that incurs charges, upgrade the organization plan, enable billable features, or retry a paid alternative after a free quota block. If a genuinely free route is blocked, stop and use local tests. Do not assume another remote resource is acceptable unless the owner explicitly requests that no-cost route. Never initiate payment.
+As of 10 December 2026, BJSIG has one Supabase branch: `main`. There is no second or staging branch. The owner reports that the project currently contains no real data and authorizes development, schema/data changes, synthetic test fixtures, test migrations, and validation against this `main` branch. This replaces earlier instructions that prohibited working or testing against the existing project. Keep test activity distinguishable from application deployment, and clean up synthetic fixtures when practical. If real data are introduced or the owner changes this authorization, stop and clarify before further test writes.
 
-The BJSIG organization reached its free-project limit. A new project was rejected. Supabase quoted a branch at US$0.01344/hour, which the owner declined. No project or branch was created and no charge occurred. When the free limit blocks staging, stop rather than retrying through Branching, an upgrade, or billing.
+Do not create another Supabase project or branch, upgrade the plan, enable billable features, or incur costs without new explicit authorization. The prior free-project limit and paid-branch quote explain why this repo has no staging branch; they do not prohibit the currently authorized work on `main`.
 
-Treat the existing `BJSIG` project as production. Do not use it for test fixtures, test migrations, authenticated E2E, or data reads/writes for validation.
+SQLite may be used locally with synthetic data as a **contract model** for tenant/RUT cases. SQLite does not run PostgreSQL RLS, `CREATE POLICY`, Supabase Auth, or JWT claims. SQLite results do not validate RLS or prove that a migration works. For remote RLS tests, use synthetic QA identities/data on Supabase `main` under the current owner authorization; never use `service_role` as the test actor. CI tenant jobs may be enabled only with QA credentials and synthetic test data, not real-user credentials.
 
-SQLite may be used locally with synthetic data as a **contract model** for tenant/RUT cases. SQLite does not run PostgreSQL RLS, `CREATE POLICY`, Supabase Auth, or JWT claims. SQLite results do not validate RLS or prove that the migration works. Actual RLS validation requires an isolated, no-cost local PostgreSQL/Supabase runtime; if none is available, leave RLS validation pending.
-
-Keep `MULTITENANT_E2E_ENABLED` and `SUPABASE_RLS_AUDIT_ENABLED` unset. Do not create GitHub secrets to point these jobs at `BJSIG`. Never use `service_role` as the actor in RLS tests.
+The Supabase `main` instruction concerns the database environment only. Source-code changes still must not be pushed directly to Git `main`; use a Git branch and PR as stated below.
 
 ## Project-specific implementation notes
 

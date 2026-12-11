@@ -38,6 +38,10 @@ No se reprodujeron los warnings correspondientes en el build limpio actual, por 
 
 El 10 de diciembre de 2026 se comparó el build base con una regla de Rolldown `build.rolldownOptions.output.codeSplitting.groups` dirigida a `node_modules/exceljs/dist/exceljs.min.js`. El build base ya genera `exceljs.min-*.js` como dependencia dinámica independiente; los assets `BjsigApp-*.js` e `index-*.js` no contienen ExcelJS. La regla explícita sólo cambió el nombre a `exceljs-*.js` y no redujo el tamaño (`929.55 kB`, `256.44 kB` gzip). El asset compartido `rolldown-runtime-*.js` mide `1.10 kB` (`0.62 kB` gzip) y también aparece en el build de control desde un worktree limpio de `main`, así que no se atribuye a la regla. No se conservó configuración manual porque el split dinámico automático ya aísla ExcelJS y la agrupación no reduce bytes.
 
+#### Umbral de advertencia de Vite
+
+Vite permite configurar `build.chunkSizeWarningLimit`, en kB minificados. En la configuración del proyecto, la opción se escribiría como `vite: { build: { chunkSizeWarningLimit: 1000 } }`. Ese valor evitaría el warning actual de ExcelJS (`929.56 kB`), pero se aplica a todos los chunks y sólo cambia el umbral de diagnóstico; no reduce el código ni la transferencia. No se aplicó. La decisión pendiente es si se acepta un límite global de 1000 kB después de revisar también los demás chunks. Referencia: [opciones de build de Vite](https://vite.dev/config/build-options#build-chunksizewarninglimit).
+
 ## Verificación posterior
 
 - `bun install --frozen-lockfile --ignore-scripts`: completado sin cambios adicionales y sin generar otro lockfile.
