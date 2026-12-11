@@ -36,12 +36,13 @@ No se reprodujeron los warnings correspondientes en el build limpio actual, por 
 
 ## Verificación posterior
 
+- `bun install --frozen-lockfile --ignore-scripts`: completado sin cambios adicionales y sin generar otro lockfile.
 - `bun run build`: completado; desapareció el aviso `inlineDynamicImports`. Permanecen el aviso del wrapper `vite-tsconfig-paths` y el límite de tamaño por el chunk ExcelJS. No aparecieron `MODULE_LEVEL_DIRECTIVE`, `debugName` ni warning TanStack de validator.
 - `bun run test`: 33 archivos y 112 pruebas aprobados; desapareció el warning de `__dirname`. El resumen de Vitest aún registra 33 creaciones JSDOM.
 - `bun run typecheck` y `bun run lint`: aprobados.
 - La prueba exploratoria con `pool: 'vmThreads'` completó 32/33 archivos y 109 pruebas, pero falló al importar `ByteLengthQueuingStrategy` en `src/lib/saasDataCatalog.test.ts`; no se cambió el pool porque la suite normal conserva compatibilidad e aislamiento.
 - El modelo offline SQLite de tenant/RUT aprobó 11 pruebas. No valida PostgreSQL RLS, Auth ni JWT.
-- La suite E2E pública local, ejecutada dos veces con los mismos placeholders de CI y sin conexión a Supabase de producción, dio 44/45 pruebas en ambas corridas. El único fallo fue el encabezado de `/privacidad` en Chromium desktop bajo carga paralela; la misma prueba pasa al ejecutarse de forma aislada (1/1). Se registra como fallo local bajo concurrencia; no se modifica ni se oculta la aserción.
-- Deno no está instalado en este entorno; los tests Deno de CI quedan pendientes para el runner de GitHub Actions.
-- No se ejecutaron pruebas autenticadas/RLS contra Supabase. La rama de producción no se usó; dichas validaciones requieren un entorno local o aislado sin costo.
-- Los checks `CI/checks` y `CI/public-e2e` de GitHub deben revisarse en el PR antes de considerar cualquier merge.
+- La suite E2E pública local, ejecutada dos veces con los mismos placeholders de CI y sin conexión a Supabase de producción, dio 44/45 pruebas en ambas corridas. El único fallo fue el encabezado de `/privacidad` en Chromium desktop bajo carga paralela; la misma prueba pasa al ejecutarse de forma aislada (1/1). Se registra como fallo local bajo concurrencia; no se modifica ni se oculta la aserción. El job remoto `CI/public-e2e` sí pasó.
+- Deno no está instalado en el entorno local, así que los tests Deno no se ejecutaron allí. El job remoto `CI/checks` pasó, incluidas las verificaciones configuradas en ese workflow.
+- No se ejecutaron pruebas autenticadas/RLS contra Supabase. La rama de producción no se usó; `CI/tenant-e2e` y `CI/tenant-rls-catalog` se omitieron conforme a la falta de staging y a las variables de activación no configuradas.
+- El PR [#31](https://github.com/jesanmedinaq3312/bjsig/pull/31) quedó fusionado mediante merge commit `bcf13e399581b23903a182cc56098358bfcf7de4` después de pasar `CI/checks` y `CI/public-e2e`.
