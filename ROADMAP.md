@@ -16,6 +16,18 @@ El usuario no pagará Supabase. No crear ni intentar proyectos o branches que ge
 
 `BJSIG` es producción y no se usa para fixtures, migraciones ni pruebas. Para trabajo sin costo, usar SQLite local sólo como modelo contractual con datos sintéticos. SQLite no ejecuta PostgreSQL RLS ni Supabase Auth, así que esos resultados no prueban RLS. Si no existe un PostgreSQL local gratuito y aislado, dejar la validación RLS pendiente.
 
+## Optimización de ExcelJS — 10 de diciembre de 2026
+
+**Avance acotado:** aislamiento de la carga inicial, **100 % verificado**; reducción del tamaño del chunk ExcelJS, **0 % implementado**. Estos porcentajes aplican sólo a esta iniciativa y no representan el avance general de BJSIG, cuyo porcentaje global se retiró por falta de metodología.
+
+- [x] Confirmar que los dos exportadores usan `import("exceljs")` dentro de las acciones de exportación.
+- [x] Confirmar con build limpio que `exceljs.min-*.js` es un chunk dinámico separado de `index-*.js` y `BjsigApp-*.js`: 929,56 kB minificado y 256,44 kB gzip.
+- [x] Probar `build.rolldownOptions.output.codeSplitting.groups` en Vite 8/Rolldown 1.2.1. La regla renombró el chunk a `exceljs-*.js`, pero no redujo sus bytes. Un build de control desde `main` limpio también genera `rolldown-runtime-*.js` (1,10 kB; 0,62 kB gzip), por lo que no se atribuye ese asset a la regla experimental. No se conservó una configuración manual sin beneficio medible.
+- [ ] Evaluar un escritor XLSX ligero sólo para `BackupService.toExcel`, que no necesita estilos ni imágenes; conservar ExcelJS para el reporte con marca hasta validar una alternativa compatible.
+- [ ] Comparar bytes de build y transferencia comprimida, y probar libros multihoja en Excel y LibreOffice antes de cambiar dependencias o formatos.
+
+**Criterio de cierre:** ExcelJS no forma parte del bundle cliente inicial; cualquier alternativa reduce de forma medible la transferencia del flujo de exportación y conserva los datos requeridos. No elevar `chunkSizeWarningLimit` para ocultar el aviso. Diagnóstico: [`docs/VITE_VITEST_WARNING_TRIAGE.md`](docs/VITE_VITEST_WARNING_TRIAGE.md).
+
 ## Iteración activa — 4. Autorización Dev Team, evidencia remota y pruebas multi-tenant
 
 **Estado:** iniciada. No se aplicarán migraciones ni cambios de acceso en `BJSIG`. No crear staging remoto ni modificar billing. Los casos SQLite son una simulación; la validación autenticada/RLS queda pendiente si no hay PostgreSQL local gratuito.
