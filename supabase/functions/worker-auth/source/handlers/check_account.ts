@@ -3,8 +3,10 @@ import {
   checkRateLimit,
   clientInfo,
   getPasswordExpiryHours,
+  isValidEmail,
   jsonResponse,
   logAction,
+  normalizeEmail,
   normalizeRut,
   RATE_LIMIT_WINDOW_MIN,
   recordLoginAttempt,
@@ -33,9 +35,9 @@ export async function handleCheckAccount(
   }
 
   // Always derive the lookup identity from the verified session, never body.email.
-  const email = authenticatedUser.email.toLowerCase().trim();
+  const email = normalizeEmail(authenticatedUser.email);
   const rut = typeof body?.rut === "string" ? normalizeRut(body.rut) : "";
-  if (!email || email.length > 254 || !/^[^\s@%_]+@[^\s@%_]+\.[^\s@%_]+$/.test(email) || !rut) {
+  if (!isValidEmail(email) || !rut) {
     return jsonResponse(
       corsHeaders,
       {
@@ -80,7 +82,7 @@ export async function handleCheckAccount(
   const { data: allowed, error: allowErr } = await svc
     .from("allowed_emails")
     .select("role, active, worker_rut, must_change_password, tenant_id")
-    .ilike("email", email)
+    .eq("email", email)
     .maybeSingle();
   if (allowErr) throw allowErr;
 

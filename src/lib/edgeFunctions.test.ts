@@ -19,7 +19,7 @@ vi.mock("./activityAuth", () => ({
 
 import { callEdgeFunction } from "./edgeFunctions";
 
-describe("log-activity AAL1 allowlist", () => {
+describe("log-activity AAL2 gate", () => {
   const fetchMock = vi.fn();
 
   beforeEach(() => {
@@ -40,13 +40,13 @@ describe("log-activity AAL1 allowlist", () => {
     fetchMock.mockReset();
   });
 
-  it.each(["page_view", "page_time"])("allows only %s at AAL1", async (action) => {
+  it.each(["page_view", "page_time"])("requires MFA for %s", async (action) => {
     const result = await callEdgeFunction("log-activity", { action, entity: "navigation" });
-    expect(result).toMatchObject({ data: { ok: true }, error: null });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(result.errorCode).toBe("MFA_REQUIRED");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("still requires MFA for generic audit events", async () => {
+  it("requires MFA for generic audit events", async () => {
     const result = await callEdgeFunction("log-activity", {
       action: "worker.update",
       entity: "worker",

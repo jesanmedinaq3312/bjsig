@@ -1,4 +1,5 @@
 import { isPreauthorizedCompanyOwner } from "../_shared/provisioning.ts";
+import { createAuthUserIfMissing } from "../../_shared/auth-users.ts";
 
 const TENANT_ID = "00000000-0000-4000-8000-000000000001";
 const OTHER_TENANT_ID = "00000000-0000-4000-8000-000000000002";
@@ -40,6 +41,37 @@ Deno.test("rejects a different role or inactive authorization", () => {
     false,
     "inactive authorization is not reusable",
   );
+});
+
+Deno.test("reuses an existing Auth identity without creating credentials", async () => {
+  let createCalls = 0;
+  const svc = {
+    rpc: async () => ({
+      data: [{ id: "existing-user-id", email: "worker@example.com" }],
+      error: null,
+    }),
+    auth: {
+      admin: {
+        createUser: async () => {
+          createCalls += 1;
+          return { data: { user: { id: "unexpected" } }, error: null };
+        },
+      },
+    },
+  };
+
+  const result = await createAuthUserIfMissing(
+    svc as never,
+    "worker@example.com",
+    "Ignored-password-123!",
+    () => "Generated-password-123!",
+    () => true,
+  );
+
+  equal(result.id, "existing-user-id", "the existing identity is reused");
+  equal(result.reused, true, "the result marks the identity as reused");
+  equal(result.temporaryPassword, undefined, "no temporary password is returned");
+  equal(createCalls, 0, "the existing identity is not recreated");
 });
 
 function equal(actual: unknown, expected: unknown, message: string): void {

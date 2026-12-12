@@ -13,6 +13,7 @@ function equal(actual: unknown, expected: unknown, message: string): void {
 
 function harness(rateAllowed: boolean, accountIsWorker = false) {
   const inserted: Record<string, unknown>[] = [];
+  const queriedEmails: string[] = [];
   const svc = {
     rpc(name: string) {
       return Promise.resolve({
@@ -32,7 +33,8 @@ function harness(rateAllowed: boolean, accountIsWorker = false) {
       return {
         select() {
           return {
-            ilike() {
+            eq(column: string, value: string) {
+              if (column === "email") queriedEmails.push(value);
               return {
                 maybeSingle: async () => ({
                   data: accountIsWorker
@@ -47,7 +49,7 @@ function harness(rateAllowed: boolean, accountIsWorker = false) {
       };
     },
   };
-  return { svc: svc as unknown as SupabaseClient, inserted };
+  return { svc: svc as unknown as SupabaseClient, inserted, queriedEmails };
 }
 
 function request(referer?: string): Request {
@@ -146,6 +148,24 @@ Deno.test("request_reset triggers Supabase recovery without a CAPTCHA token", as
     );
     equal("captchaToken" in resetCalls[0].options, false, "no CAPTCHA token is sent to Auth");
     equal(inserted.length, 1, "rate-limit attempt is retained");
+  } finally {
+    restoreEnv();
+  }
+});
+
+Deno.test("request_reset matches underscore addresses literally", async () => {
+  const restoreEnv = configureSafeRedirect();
+  try {
+    for (const email of ["juan_perez@example.test", "ana@mi_empresa.cl"]) {
+      const { svc, queriedEmails } = harness(true, true);
+      const createAuthClient: ResetAuthClientFactory = () =>
+        ({
+          auth: { resetPasswordForEmail: async () => ({ error: null }) },
+        }) as never;
+      const response = await handleRequestReset(svc, request(), { email }, {}, createAuthClient);
+      equal(response.status, 200, `generic status for ${email}`);
+      equal(queriedEmails[0], email, `literal normalized lookup for ${email}`);
+    }
   } finally {
     restoreEnv();
   }

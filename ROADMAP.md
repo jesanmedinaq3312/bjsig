@@ -8,13 +8,15 @@
 - [x] Repetir verificaciones finales: ocho tamaños, fotos, controles, 79 pruebas y lint.
 - [x] Publicar el avance en el PR #7; fusionado en `main`. Siguen pendientes los checks autenticados/RLS de Iteración 4.
 
-**Actualizado:** 10 de diciembre de 2026. **Ámbito:** código local, migraciones versionadas y verificaciones históricas de catálogo del proyecto `BJSIG`. La revisión remota del 9 de diciembre consultó metadatos de proyectos/organización/costo, pero no esquema ni filas; no modificó Supabase. No constituye una auditoría legal ni una validación completa con identidades sintéticas.
+**Actualizado:** 11 de diciembre de 2026. **Ámbito:** código local, migraciones versionadas y verificaciones remotas históricas. La rama Supabase `main` es la única disponible y no es un entorno de pruebas: no ejecutar allí E2E, RLS, fixtures ni validaciones runtime. Tras validación local y autorización explícita, la migración de hardening se aplicó y quedó registrada como `20261211044759 / auth_audit_admin_hardening`; no se ejecutaron pruebas remotas. No constituye una auditoría legal ni una validación completa con identidades sintéticas.
 
-## Estado de Supabase y costo — actualización del 10 de diciembre de 2026
+**Modularización concreta:** 100 % (3/3 entregables identificados completados): `AccessUserList`, helper compartido `formatBytes` y lookup puro `workerName`. Este indicador mide exclusivamente esos tres refactors, no el avance global del repositorio. Los tres se retiran del backlog activo.
 
-BJSIG tiene una sola rama Supabase, `main`; no existe una segunda rama ni staging. El propietario indica que el proyecto aún no tiene datos reales y autoriza desarrollo, cambios de esquema/datos, fixtures sintéticos, migraciones de prueba y validaciones sobre `main`. Esta autorización reemplaza las instrucciones anteriores que prohibían trabajar o probar contra el proyecto. Si aparecen datos reales o cambia la autorización, pausar las escrituras de prueba y revisar el alcance. No crear otro proyecto/branch, subir el plan ni habilitar servicios con costo sin autorización explícita. La instrucción de usar Supabase `main` no cambia el flujo Git: el código se publica por rama y PR.
+## Política de Supabase y costo — vigente al 11 de diciembre de 2026
 
-SQLite sigue siendo un modelo contractual; no ejecuta PostgreSQL RLS, `CREATE POLICY`, Supabase Auth ni claims JWT. Las pruebas SQLite no validan RLS. La validación remota actual puede ejecutarse con identidades y datos sintéticos en la única rama `main` conforme a la autorización del propietario. Los estados de pruebas registrados en secciones históricas reflejan las restricciones vigentes en sus fechas.
+BJSIG tiene una sola rama Supabase, `main`; no existe una segunda rama ni staging. Las instrucciones anteriores que permitían pruebas sintéticas en `main` están sustituidas: no usar esa instancia para tests, fixtures, E2E, RLS o validación runtime. Sólo se puede aplicar una migración de producción con autorización específica y posterior a validación local. No crear otro proyecto/branch, subir el plan ni habilitar servicios con costo sin autorización explícita. La instrucción de Supabase no altera la autorización Git que se da expresamente para esta tarea.
+
+SQLite sigue siendo un modelo contractual; no ejecuta PostgreSQL RLS, `CREATE POLICY`, Supabase Auth ni claims JWT. Las pruebas SQLite no validan RLS. La validación PostgreSQL/Auth requiere un entorno aislado autorizado. Las referencias en secciones históricas a permisos anteriores de usar `main` no son instrucciones vigentes.
 
 ## Optimización de ExcelJS — 10 de diciembre de 2026
 
@@ -32,19 +34,19 @@ SQLite sigue siendo un modelo contractual; no ejecuta PostgreSQL RLS, `CREATE PO
 
 ## Iteración activa — 4. Autorización Dev Team, evidencia remota y pruebas multi-tenant
 
-**Estado:** iniciada. El propietario autoriza validaciones de desarrollo con datos sintéticos en la única rama Supabase `main`, que según su información aún no contiene datos reales. Esto no significa que las migraciones estén aplicadas ni habilita costos/branches adicionales. Los casos SQLite siguen siendo una simulación; no cuentan como prueba PostgreSQL RLS.
+**Estado:** iniciada. No se autoriza validar con datos sintéticos en la única rama Supabase `main`; las pruebas runtime permanecen bloqueadas hasta disponer de un entorno aislado autorizado. Esto no significa que las migraciones estén aplicadas ni habilita costos/branches adicionales. Los casos SQLite siguen siendo una simulación; no cuentan como prueba PostgreSQL RLS.
 
 ### Iteración 4 — objetivos y puertas de salida
 
-**Objetivo:** convertir la regla de acceso del portal trabajador en un contrato verificable y preparar pruebas positivas/negativas de aislamiento tenant. El inventario remoto histórico ya está documentado; las validaciones de prueba pueden usar la rama Supabase `main` con datos sintéticos conforme a la autorización vigente.
+**Objetivo:** convertir la regla de acceso del portal trabajador en un contrato verificable y preparar pruebas positivas/negativas de aislamiento tenant. El inventario remoto histórico ya está documentado; las pruebas runtime requieren un entorno aislado, no la rama Supabase `main`.
 
 - [x] **Contrato de producto:** resolver “Dev Team-only” como administración, configuración, soporte y previsualización cruzada exclusiva del Dev Team; el worker conserva sólo su portal/RUT propio dentro del tenant activo. Documentado en [`docs/authorization-contract.md`](docs/authorization-contract.md).
 - [x] **Inventario remoto:** obtener sólo catálogo de funciones, versiones, grants, tablas, columnas `tenant_id` y políticas RLS; comparar `worker-auth`, `worker-gdpr`, `harassment-report-submit` y `honeytoken-check` con las fuentes locales y registrar diferencias en [`docs/ITERATION5_REMOTE_CATALOG_INVENTORY.md`](docs/ITERATION5_REMOTE_CATALOG_INVENTORY.md). La migración de Iteración 4 no aparece aplicada y las funciones remotas permanecen sin cambios.
 - [x] **Matriz de autorización:** documentar actores, rutas, operaciones, límites tenant/RUT y casos T01–T16 para dos tenants sintéticos en [`docs/ITERATION4_AUTHORIZATION_MATRIX.md`](docs/ITERATION4_AUTHORIZATION_MATRIX.md).
 - [x] **Implementación local:** preparar `worker_portal_access_allowed`, `authorize_worker_portal` y políticas RLS restrictivas para solicitudes, QR y reportes/rectificaciones de asistencia.
 - [ ] **Pruebas locales:** preparar un modelo contractual SQLite con tenants, RUTs y asignaciones sintéticas según [`docs/ITERATION4_SHIFT_ASSIGNMENT_RLS_TEST_PLAN.md`](docs/ITERATION4_SHIFT_ASSIGNMENT_RLS_TEST_PLAN.md). No contar esos resultados como prueba PostgreSQL RLS.
-- [ ] **Barrera CI:** mantener typecheck, lint, unitarios, build y pruebas offline reproducibles. Los jobs `tenant-e2e` y `tenant-rls-catalog` pueden habilitarse con credenciales QA y datos sintéticos en Supabase `main`; siguen pendientes de configuración y ejecución. El job público `public-e2e` ya quedó separado y ejecutó 42/42 pruebas localmente el 28 de noviembre de 2026 con endpoints ficticios.
-- [ ] **Cambios y despliegue:** la autorización vigente permite cambios de desarrollo y prueba en el esquema/datos de Supabase `main`. Antes de desplegar cambios de comportamiento de la aplicación, documentar el diff, impacto, verificación y rollback. No dar por desplegado un cambio por el mero hecho de cerrar esta iteración.
+- [ ] **Barrera CI:** mantener typecheck, lint, unitarios, build y pruebas offline reproducibles. Los jobs `tenant-e2e` y `tenant-rls-catalog` deben permanecer deshabilitados mientras requieran acceder a la única instancia `main`. El job público `public-e2e` ya quedó separado y ejecutó 42/42 pruebas localmente el 28 de noviembre de 2026 con endpoints ficticios.
+- [ ] **Cambios y despliegue:** no hacer pruebas ni fixtures en Supabase `main`. Para cada cambio de comportamiento, documentar el diff, impacto, verificación local y rollback; aplicar migraciones a `main` sólo con autorización específica.
 
 **Criterio de cierre:** contrato de producto aprobado, inventario local/remoto con diferencias explicadas, matriz de acceso revisada, pruebas aisladas reproducibles y plan de despliegue/rollback presentado. La iteración no se marcará cerrada por tener sólo cambios de frontend o por una lectura superficial del catálogo.
 
@@ -64,25 +66,25 @@ SQLite sigue siendo un modelo contractual; no ejecuta PostgreSQL RLS, `CREATE PO
 
 **Próximos pasos:**
 1. Implementar y ejecutar el modelo contractual SQLite sin red ni secretos.
-2. Configurar `tenant-e2e` y `tenant-rls-catalog` con credenciales QA y datos sintéticos para Supabase `main`, si se implementan esos jobs; no crear recursos billables ni tocar billing.
-3. Ejecutar RLS en PostgreSQL local gratuito o en Supabase `main` con identidades sintéticas bajo la autorización vigente; si falta configuración, registrar la validación como pendiente.
+2. Mantener `tenant-e2e` y `tenant-rls-catalog` deshabilitados mientras sólo haya una instancia Supabase de producción; no crear recursos billables ni tocar billing.
+3. Ejecutar RLS en un PostgreSQL local o entorno aislado autorizado; si falta ese entorno, registrar la validación como pendiente y no usar `main`.
 4. Resolver el hallazgo de `unzipper` por separado antes de exigir que el check `checks` quede verde.
 
 ### Instrucción directa para el próximo agente
 
 
-Parte del `main` Git vigente. Sigue [`AGENTS.md`](AGENTS.md): Supabase sólo tiene la rama `main`; el propietario indica que aún no hay datos reales y autoriza pruebas/migraciones de prueba con datos sintéticos allí. No crear otra rama/proyecto ni recursos billables. Habilita jobs remotos sólo con credenciales QA sintéticas; SQLite es una simulación contractual, no prueba RLS. No uses `service_role` como actor RLS ni hagas push directo a Git `main`; publica cambios de código en rama/PR.
+Parte del `main` Git vigente. Sigue [`AGENTS.md`](AGENTS.md): Supabase sólo tiene la rama `main` y no debe usarse para pruebas. No crear otra rama/proyecto ni recursos billables. Mantén jobs remotos deshabilitados; SQLite es una simulación contractual, no prueba RLS. No uses `service_role` como actor RLS. El flujo Git debe seguir las instrucciones explícitas vigentes de la usuaria y las protecciones del repositorio.
 
-## Iteración 5 — planificada: validación tenant local o en Supabase main
+## Iteración 5 — planificada: validación tenant aislada
 
-**Estado:** planificada, no activa. Depende del cierre verificable de Iteración 4. El alcance incluye SQLite contractual offline y puede incorporar validación PostgreSQL RLS contra Supabase `main` con identidades sintéticas, bajo la autorización vigente. No contempla recursos Supabase pagados. El detalle está en [`docs/ITERATION5_PLAN.md`](docs/ITERATION5_PLAN.md).
+**Estado:** planificada, no activa. Depende del cierre verificable de Iteración 4. El alcance incluye SQLite contractual offline; la validación PostgreSQL RLS sólo podrá incorporarse en un runtime local o entorno aislado autorizado, nunca en Supabase `main`. No contempla recursos Supabase pagados. El detalle está en [`docs/ITERATION5_PLAN.md`](docs/ITERATION5_PLAN.md).
 
 - [ ] Implementar fixtures sintéticos en SQLite en memoria y ejecutar los casos de tenant/RUT.
 - [ ] Añadir un job CI offline sin secretos para ese modelo, cuando exista el test.
 - [ ] Mantener los jobs remotos apagados hasta configurarlos con credenciales QA sintéticas.
-- [ ] Ejecutar pruebas RLS PostgreSQL en runtime local gratuito o en Supabase `main` bajo la autorización vigente; no crear infraestructura remota.
+- [ ] Ejecutar pruebas RLS PostgreSQL en runtime local gratuito o en un entorno aislado autorizado; no crear infraestructura remota ni probar en `main`.
 
-**Puerta de salida:** los casos del modelo SQLite pasan y se reportan como simulación. Eso no cierra RLS. Completar además una prueba PostgreSQL con sesiones autenticadas en local o en Supabase `main` con datos sintéticos; si no se ejecuta, declarar RLS pendiente. Ningún resultado de prueba confirma por sí solo un despliegue.
+**Puerta de salida:** los casos del modelo SQLite pasan y se reportan como simulación. Eso no cierra RLS. Completar además una prueba PostgreSQL con sesiones autenticadas en local o en entorno aislado autorizado; si no se ejecuta, declarar RLS pendiente. Ningún resultado de prueba confirma por sí solo un despliegue.
 
 ### Iteración 1 — cuentas de plataforma
 
@@ -94,7 +96,7 @@ Parte del `main` Git vigente. Sigue [`AGENTS.md`](AGENTS.md): Supabase sólo tie
 - [x] Añadir pruebas unitarias para developer, superadmin, elevación de privilegios y scope vacío.
 - [x] Eliminar la revalidación duplicada basada en `tenantIds.every(...)` durante el borrado; la decisión centralizada es la única puerta.
 - [ ] Ejecutar las pruebas nuevas de Deno; Deno no está disponible en este checkout. Dependencias Bun se instalaron desde el lockfile y permitieron ejecutar la validación TypeScript/React documentada arriba.
-- [ ] Probar los efectos Auth/`allowed_emails`/`tenant_memberships` con identidades sintéticas; no hay staging separado disponible.
+- [ ] Validar los efectos Auth/`allowed_emails`/`tenant_memberships` sólo en un entorno aislado autorizado; no ejecutar esas pruebas en la única instancia `main`.
 
 ### Iteración 2 — evidencia y criterios
 
@@ -104,7 +106,7 @@ Parte del `main` Git vigente. Sigue [`AGENTS.md`](AGENTS.md): Supabase sólo tie
 - [x] Proteger el wrapper público con sesión, tenant activo/asignado, rol efectivo, permisos efectivos y RUT propio para `worker`.
 - [x] Verificar remotamente `SECURITY DEFINER`, privilegios y `EXECUTE` sólo para `authenticated`.
 - [x] Verificar `git diff --check` y la estructura de la migración local.
-- [ ] Ejecutar pruebas runtime negativas/positivas con worker, roles tenant, developer asignado, superadmin y dos tenants sintéticos.
+- [ ] Ejecutar pruebas runtime negativas/positivas con worker, roles tenant, developer asignado, superadmin y dos tenants sintéticos en un entorno aislado autorizado; no usar Supabase `main`.
 
 **Evidencia de Iteración 2:** migración registrada remotamente como `20261117171959`; `attendance_summary` tiene `authenticated_execute=true` y `anon_execute=false`; helper privado y autorización no tienen ejecución para roles cliente. La validación de datos/RLS con identidades reales no se declara cerrada por ausencia de staging separado.
 
@@ -128,19 +130,19 @@ Parte del `main` Git vigente. Sigue [`AGENTS.md`](AGENTS.md): Supabase sólo tie
 ## Estado comprobable de esta revisión
 
 - **Código local:** el producto contiene módulos de SaaS, personas, portal de trabajador, turnos, asistencia QR, nómina, Ley Karin, incidentes/CPHS, Gobierno de Datos y registros de auditoría.
-- **Validación local histórica y reciente:** anteriormente TypeScript pasó, Vitest tuvo 44 pruebas y `worker-auth` 17 pruebas Deno; build Vite/Nitro pasó. En esta revisión local se volvió a ejecutar typecheck, ESLint, Vitest (25 archivos/82 pruebas), build y `bun audit --production`; las pruebas Deno siguen pendientes por falta de runtime Deno.
-- **Supabase/hosting:** inspección read-only: `worker-auth` remoto observado en v49 no exige tokens Turnstile; `/auth/v1/settings` no mostró un indicador público de CAPTCHA. No se desplegó ni modificó el proyecto y el ajuste CAPTCHA del dashboard sigue sin confirmar. Una migración en el checkout no equivale a una migración aplicada.
-- **Asistencia/GPS:** el código usa fecha laboral `America/Santiago`, instante UTC, captura GPS reciente al procesar QR y ya no ofrece sobrescritura en la interfaz. La migración append-only `20261109070000_qr_attendance_marks_immutable.sql` está versionada, pero su aplicación está pendiente de staging.
+- **Validación local de esta revisión:** Vitest pasó con 33 archivos/112 pruebas, `tsc --noEmit`, build Vite y ESLint pasaron; ESLint terminó sin errores ni warnings. Las pruebas Deno no se ejecutaron porque Deno no está instalado.
+- **Supabase/hosting:** `worker-auth` remoto observado en v49 no exige tokens Turnstile; `/auth/v1/settings` no mostró un indicador público de CAPTCHA. En esta revisión se aplicó la migración `20261211044759 / auth_audit_admin_hardening`, confirmada en el historial remoto. No se ejecutaron pruebas ni se verificó el comportamiento runtime en producción. El ajuste CAPTCHA del dashboard sigue sin confirmar; otras migraciones locales no se presumen aplicadas.
+- **Asistencia/GPS:** el código usa fecha laboral `America/Santiago`, instante UTC, captura GPS reciente al procesar QR y ya no ofrece sobrescritura en la interfaz. La migración append-only `20261109070000_qr_attendance_marks_immutable.sql` está versionada, pero no se ha aplicado; requiere autorización específica. No hay staging y `main` no se usa para pruebas.
 - **Portal de trabajador:** existe en el código y forma parte del flujo de producto. Por instrucción del cliente se retiró Turnstile/CAPTCHA de los fuentes locales; signup público continúa cerrado. La versión remota v49 no contiene la barrera Turnstile, pero difiere de la fuente local y no se desplegó. El CAPTCHA de Supabase Auth y el smoke test de ingreso con worker sintético siguen pendientes. No asumir que el portal sea “Dev Team-only”.
 
 ## Seguimiento de los requisitos adjuntos
 
 | Área                           | Estado observado en el repositorio                                                                                                                                                                | Pendiente para cierre                                                                                                                                                                                                                                                                                 |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **A. Asistencia electrónica**  | Hay marcación QR, coordenadas/precisión, fecha Chile e inmutabilidad preparada para `qr_scan_events`. La interfaz ya no permite sobrescribir directamente.                                        | Aplicar/testear migración en staging; construir regularización con consentimiento bilateral; comprobante inmediato por email; perfil de fiscalización de sólo lectura; reporte de jornada/horas extra firmado. No declarar validación legal de las marcas.                                            |
+| **A. Asistencia electrónica**  | Hay marcación QR, coordenadas/precisión, fecha Chile e inmutabilidad preparada para `qr_scan_events`. La interfaz ya no permite sobrescribir directamente.                                        | Si se autoriza, aplicar migración de inmutabilidad; no hacer pruebas en `main`. Construir regularización con consentimiento bilateral; comprobante inmediato por email; perfil de fiscalización de sólo lectura; reporte de jornada/horas extra firmado. No declarar validación legal de las marcas. |
 | **B. Nómina y remuneraciones** | Hay periodos, cálculo de liquidaciones y exportación Excel por periodo. `src/lib/siiExport.ts` exporta CSV de facturas/DTE, no el LRE oficial de remuneraciones.                                  | Crear/exportar el formato LRE oficial vigente y probarlo con Mi DT; tipificar haberes/descuentos; añadir evidencia verificable de entrega/recepción de liquidación.                                                                                                                                   |
 | **C. Ley Karin**               | Existe canal y módulo de seguimiento, estados, fecha límite mostrada como 30 días, notas y notificación de resultado.                                                                             | Validar reglas y cómputo con asesoría; implementar plazo de 3 días hábiles y notificaciones/derivación; registrar medidas de resguardo; completar informe y envío formal; integrar anexo/protocolo aprobado. La UI actual no prueba cumplimiento del proceso.                                         |
-| **D. Datos y ciberseguridad**  | Existe Gobierno de Datos e inventario de activos. La migración `20261109060000_privacy_processing_inventory.sql` y la línea base están en el repositorio.                                         | Aplicar/probar migración en staging; completar datos legales reales del responsable/DPO; DPA por cliente; flujo ARCO+ con recepción, responsable, SLA y evidencia; confirmar proveedores, transferencias, retención y borrado. Ninguno de estos documentos debe autocompletarse con datos inventados. |
+| **D. Datos y ciberseguridad**  | Existe Gobierno de Datos e inventario de activos. La migración `20261109060000_privacy_processing_inventory.sql` y la línea base están en el repositorio.                                         | Aplicar migración sólo con autorización; pruebas de esquema/comportamiento sólo en entorno aislado, no en `main`. Completar datos legales reales del responsable/DPO; DPA por cliente; flujo ARCO+ con recepción, responsable, SLA y evidencia; confirmar proveedores, transferencias, retención y borrado. |
 | **E. Prevención y mutualidad** | Hay módulo de incidentes, exportación PDF prellenada DIAT/DIEP y registros de reuniones CPHS. El PDF de incidente es un prellenado, no se ha validado como formulario oficial de cada mutualidad. | Validar campos y formato con ACHS/Mutual/IST; completar trazabilidad DIAT/DIEP; verificar constitución, actas, reuniones y acuerdos CPHS, incluyendo reglas de aplicabilidad, con especialista.                                                                                                       |
 
 ## Prioridades de implementación
@@ -154,7 +156,7 @@ Parte del `main` Git vigente. Sigue [`AGENTS.md`](AGENTS.md): Supabase sólo tie
 
 ### P1 — Completar la asistencia del adjunto
 
-**Estado de regularización en código local:** existe una tabla con propuesta administrativa y respuesta del trabajador; la interfaz del portal ahora expone esa respuesta. Se agregó una migración posterior de hardening que impide RUT vacío, exige coherencia entre `scan_event_id`, tenant y RUT, fortalece la inmutabilidad y hace null-safe la autorización del RPC. Esa migración no está aplicada. El proyecto de trabajo disponible es `main`; no hay staging, y el acceso MCP actual no permite comprobar el catálogo ni las funciones auxiliares. La dirección funcional solicitada aquí sigue siendo distinta (trabajador inicia, supervisor revisa y consiente). No marcar este entregable como completo hasta resolver esas diferencias y verificar permisos en el único proyecto con identidades de prueba controladas.
+**Estado de regularización en código local:** existe una tabla con propuesta administrativa y respuesta del trabajador; la interfaz del portal ahora expone esa respuesta. Se agregó una migración posterior de hardening que impide RUT vacío, exige coherencia entre `scan_event_id`, tenant y RUT, fortalece la inmutabilidad y hace null-safe la autorización del RPC. Esa migración no está aplicada. El proyecto Supabase disponible es `main`; no hay staging. No ejecutar pruebas en `main`; para validar permisos y flujos hace falta un entorno aislado autorizado. La dirección funcional solicitada aquí sigue siendo distinta (trabajador inicia, supervisor revisa y consiente). No marcar este entregable como completo hasta resolver esas diferencias y validar de forma segura.
 
 1. Diseñar la tabla/flujo de solicitudes de regularización append-only: solicitud del trabajador, evidencia/motivo, revisión y consentimiento del supervisor; conservar marca original y registrar resultado.
 2. Enviar comprobante por cada entrada, salida y colación con fecha/hora Chile, tipo, ubicación/precisión reportada e IP si corresponde; definir proveedor, errores, reintentos, privacidad y trazabilidad.
@@ -185,11 +187,11 @@ Parte del `main` Git vigente. Sigue [`AGENTS.md`](AGENTS.md): Supabase sólo tie
 
 Las fases previas registraron implementación en el código de: contrato de permisos y planes; Equipo Dev/memberships; turnos y su historial; branding; notificaciones y acuses; cartera y contratos SaaS; onboarding; Gobierno de Datos; reglas de IP y aislamiento de logs. Las entradas históricas sobre migraciones “aplicadas”, pruebas E2E, porcentajes o despliegues reflejan la evidencia de sus fechas; deben volver a comprobarse antes de tratarlas como estado remoto actual.
 
-La Fase de autorización/seguridad sigue **en progreso**. Parte del hardening local ya existe (migraciones de alcance sensible, guardas de autenticación, minimización y documentos de privacidad), pero faltan reconciliación de esquema, pruebas reales multi-tenant, staging/restauración, despliegue y resolución de bloqueos de producto. El inventario de referencia [`docs/PHASE0_INVENTORY_20261101.md`](docs/PHASE0_INVENTORY_20261101.md) es una fotografía del 1 de noviembre y debe leerse como histórica cuando discrepe del código actual.
+La Fase de autorización/seguridad sigue **en progreso**. Parte del hardening local ya existe (migraciones de alcance sensible, guardas de autenticación, minimización y documentos de privacidad), pero faltan reconciliación de esquema, pruebas reales multi-tenant en un entorno aislado, restauración, despliegue y resolución de bloqueos de producto. Supabase `main` no debe usarse como sustituto de staging para pruebas. El inventario de referencia [`docs/PHASE0_INVENTORY_20261101.md`](docs/PHASE0_INVENTORY_20261101.md) es una fotografía del 1 de noviembre y debe leerse como histórica cuando discrepe del código actual.
 
 ## Puertas para marcar un requisito como cerrado
 
-Un requisito sólo se marcará **completado** cuando tenga: implementación en código, pruebas automáticas/negativas aplicables, migración y permisos probados en staging cuando corresponda, confirmación de despliegue, evidencia operativa y aprobación legal/cliente si afecta derechos laborales o datos personales. Una vista, plantilla o archivo exportable por sí solo no cumple esta puerta.
+Un requisito sólo se marcará **completado** cuando tenga: implementación en código, pruebas automáticas/negativas aplicables, migración y permisos probados en runtime aislado autorizado cuando corresponda, confirmación de despliegue, evidencia operativa y aprobación legal/cliente si afecta derechos laborales o datos personales. Si no existe entorno aislado, mantenerlo pendiente; nunca usar `main` productiva para pruebas. Una vista, plantilla o archivo exportable por sí solo no cumple esta puerta.
 
 ### Documentos de apoyo
 

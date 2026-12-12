@@ -89,6 +89,14 @@ function buildPayload(entry: AuditEntry): Record<string, unknown> {
   };
 }
 
+function isAllowedActivity(payload: Record<string, unknown>): boolean {
+  return (
+    payload.entity === "navigation" &&
+    (payload.action === "page_view" || payload.action === "page_time") &&
+    typeof payload.page_path === "string"
+  );
+}
+
 function openAuditDB(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(AUDIT_QUEUE_DB, AUDIT_QUEUE_VERSION);
@@ -143,6 +151,17 @@ export async function syncQueuedAuditLogs(): Promise<void> {
     if (entries.length === 0) return;
 
     for (const entry of entries) {
+      if (!isAllowedActivity(entry.payload)) {
+        const db2 = await openAuditDB();
+        await new Promise<void>((resolve, reject) => {
+          const tx = db2.transaction(AUDIT_QUEUE_STORE, "readwrite");
+          tx.objectStore(AUDIT_QUEUE_STORE).delete(entry.id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        db2.close();
+        continue;
+      }
       if (entry.retry_count >= 5) {
         const db2 = await openAuditDB();
         await new Promise<void>((resolve, reject) => {
@@ -217,6 +236,8 @@ export async function audit(entry: AuditEntry): Promise<void> {
     if (!sessionData?.session || remoteAuditDisabled) return;
 
     const payload = buildPayload(entry);
+    // Generic browser-authored activity is no longer accepted by log-activity.
+    if (!isAllowedActivity(payload)) return;
     if (!navigator.onLine) {
       await queueAuditLog(payload);
       return;

@@ -64,21 +64,19 @@ function makeHarness(
       return {
         select() {
           return {
-            ilike() {
-              return {
-                maybeSingle: async () => ({ data: { ...state.allowed }, error: null }),
-              };
-            },
-            eq() {
-              return {
-                maybeSingle: async () => ({ data: { value: 72 }, error: null }),
-              };
+            eq(column: string) {
+              if (table === "allowed_emails" && column === "email") {
+                return {
+                  maybeSingle: async () => ({ data: { ...state.allowed }, error: null }),
+                };
+              }
+              return { maybeSingle: async () => ({ data: { value: 72 }, error: null }) };
             },
           };
         },
         update(values: Record<string, unknown>) {
           return {
-            ilike() {
+            eq() {
               return {
                 eq: async () => {
                   state.allowedUpdates.push({ table, ...values });
@@ -99,24 +97,26 @@ function makeHarness(
     rpc(name: string, args?: Record<string, unknown>) {
       state.rpcCalls.push({ name, args });
       return Promise.resolve({
-        data: name === "check_login_rate_limit" ? (options.rateAllowed ?? true) : null,
+        data:
+          name === "check_login_rate_limit"
+            ? (options.rateAllowed ?? true)
+            : name === "find_auth_user_by_email"
+              ? [
+                  {
+                    id: "synthetic-qa-auth-user",
+                    email: EMAIL,
+                    created_at: options.createdAt ?? new Date().toISOString(),
+                  },
+                ]
+              : null,
         error: null,
       });
     },
     auth: {
       admin: {
-        listUsers: async () => ({
-          data: {
-            users: [
-              {
-                id: "synthetic-qa-auth-user",
-                email: EMAIL,
-                created_at: options.createdAt ?? new Date().toISOString(),
-              },
-            ],
-          },
-          error: null,
-        }),
+        listUsers: async () => {
+          throw new Error("listUsers must not be called by set_password");
+        },
         updateUserById: async (id: string, values: { password: string }) => {
           state.authUpdates.push({ id, password: values.password });
           return { error: null };
