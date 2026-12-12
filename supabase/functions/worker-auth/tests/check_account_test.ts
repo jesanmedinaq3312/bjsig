@@ -57,11 +57,6 @@ function makeHarness(
                 }),
               };
             },
-            eq() {
-              return {
-                maybeSingle: async () => ({ data: { value: 72 }, error: null }),
-              };
-            },
           };
         },
         insert(values: Record<string, unknown>) {
