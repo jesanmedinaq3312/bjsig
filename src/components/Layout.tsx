@@ -492,6 +492,7 @@ export function Layout({
           <CompanyLogo
             src={logoUrl}
             alt={`${companyName} Logo`}
+            showProviderFallback
             className="h-8 max-w-[150px] w-auto object-contain drop-shadow"
             fallbackClassName="h-8 w-8"
           />
@@ -593,6 +594,7 @@ export function Layout({
           <CompanyLogo
             src={logoUrl}
             alt={`${companyName} Logo`}
+            showProviderFallback
             className="h-7 max-w-[120px] w-auto object-contain drop-shadow"
             fallbackClassName="h-7 w-7"
           />
@@ -802,6 +804,11 @@ export function Layout({
           <div
             className={`min-w-0 flex-1 flex items-center gap-3 ${sidebarPos === "right" ? "order-2" : ""}`}
           >
+            <img
+              src="/brand/bj-servicios-informaticos.webp"
+              alt="BJ Servicios Informáticos SpA"
+              className={`h-9 w-9 shrink-0 rounded-lg bg-white p-0.5 object-contain ${hideSidebar ? "" : "lg:hidden"}`}
+            />
             <div>
               <h1 className="min-w-0 truncate text-base lg:text-lg font-semibold text-slate-800 dark:text-slate-100">
                 {navItems.find((n) => n.key === current)?.label ?? "Mi Portal"}
