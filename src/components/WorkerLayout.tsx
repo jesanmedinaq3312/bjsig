@@ -44,6 +44,7 @@ export function WorkerLayout({
             <CompanyLogo
               src={logoUrl}
               alt={`${companyName} Logo`}
+              showProviderFallback
               className="h-8 max-w-[150px] w-auto object-contain drop-shadow"
               fallbackClassName="h-8 w-8"
             />

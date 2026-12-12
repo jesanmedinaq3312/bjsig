@@ -266,6 +266,7 @@ export function WorkerAuthScreen({ tenantSlug = null }: { tenantSlug?: string | 
             <CompanyLogo
               src={logoUrl}
               alt={`${companyName} Logo`}
+              showProviderFallback
               className="h-12 max-w-[240px] w-auto object-contain drop-shadow"
               fallbackClassName="h-12 w-12"
             />
