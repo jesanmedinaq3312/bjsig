@@ -85,6 +85,21 @@ export function WorkerLayout({
         <DeveloperNoticeBanner />
         {children}
       </main>
+      <footer className="mx-auto flex w-full max-w-[1400px] items-center gap-2 px-4 pb-4 lg:px-8">
+        <img
+          src="/brand/bj-servicios-informaticos.webp"
+          alt=""
+          className="h-6 w-6 shrink-0 rounded-full bg-white p-0.5 object-contain"
+        />
+        <a
+          href="https://informaticabj.app/contacto/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center rounded text-xs text-slate-600 underline-offset-4 hover:text-blue-700 hover:underline dark:text-slate-300 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+        >
+          Soporte y desarrollo · informaticabj.app
+        </a>
+      </footer>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Menu, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { useCompanyBranding } from "@/lib/logo";
 
 type PublicHeaderProps = {
@@ -33,7 +33,11 @@ export function PublicHeader({ active = "home" }: PublicHeaderProps) {
             {iconUrls.brand ? (
               <img src={iconUrls.brand} alt="" className="h-full w-full object-cover" />
             ) : (
-              <ShieldCheck size={20} aria-hidden="true" />
+              <img
+                src="/brand/bj-servicios-informaticos.webp"
+                alt=""
+                className="h-full w-full object-contain"
+              />
             )}
           </span>
           <span className="text-base font-bold tracking-tight sm:text-lg">BJSIGAPP</span>
