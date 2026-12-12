@@ -331,6 +331,14 @@ export function AuthScreen({ tenantSlug = null }: { tenantSlug?: string | null }
             />
             BJ Servicios Informáticos SpA
           </p>
+          <a
+            href="https://informaticabj.app/contacto/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2 inline-flex min-h-9 items-center rounded text-xs font-semibold text-cyan-200 underline-offset-4 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+          >
+            Soporte y desarrollo · informaticabj.app
+          </a>
         </div>
 
         {/* Tarjeta de Login */}

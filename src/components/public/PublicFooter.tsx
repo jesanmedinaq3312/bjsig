@@ -11,26 +11,34 @@ export function PublicFooter() {
             href="/"
             className="inline-flex min-h-11 items-center gap-2 rounded-md font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600">
-              B
-            </span>
+            <img
+              src="/brand/bj-servicios-informaticos.webp"
+              alt=""
+              className="h-8 w-8 rounded-lg bg-white p-0.5 object-contain"
+            />
             BJSIGAPP
           </a>
           <p className="mt-3 max-w-xs text-sm leading-6 text-white/60">
             Plataforma SaaS multiempresa para gestionar recursos humanos y operación.
           </p>
-          <div className="mt-5 flex items-center gap-3 text-xs text-white/60">
+          <a
+            href="https://informaticabj.app/contacto/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-flex min-h-11 items-center gap-3 text-xs text-white/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+          >
             <img
               src="/brand/bj-servicios-informaticos.webp"
               alt=""
               className="h-10 w-10 shrink-0 rounded-full bg-white p-0.5 object-contain"
             />
-            <span>
+            <span className="text-left">
               Desarrollado por
               <br />
               BJ Servicios Informáticos SpA
+              <span className="block underline underline-offset-4">Soporte y desarrollo</span>
             </span>
-          </div>
+          </a>
         </div>
 
         <div>

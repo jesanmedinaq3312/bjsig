@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { HardHat, Save, TrendingUp } from "lucide-react";
+import { Save, TrendingUp } from "lucide-react";
 import { systemConfigRepo } from "@/lib/repositories";
 import { getCompanyName } from "@/lib/logo";
 import { audit } from "@/lib/audit";
@@ -82,9 +82,11 @@ export function SystemPanel({ isAdmin: _isAdmin }: { isAdmin: boolean }) {
   return (
     <div className="p-5 space-y-4">
       <div className="flex items-center gap-3 p-4 bg-slate-50 rounded-xl">
-        <div className="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center">
-          <HardHat size={20} className="text-white" />
-        </div>
+        <img
+          src="/brand/bj-servicios-informaticos.webp"
+          alt="BJ Servicios Informáticos SpA"
+          className="h-10 w-10 shrink-0 rounded-lg bg-white p-0.5 object-contain"
+        />
         <div>
           <p className="font-semibold text-slate-800 text-sm">
             {getCompanyName()} — Sistema Integrado de Gestión (SIG) Pro Edition
@@ -92,6 +94,14 @@ export function SystemPanel({ isAdmin: _isAdmin }: { isAdmin: boolean }) {
           <p className="text-xs text-slate-500">
             BJ Servicios Informáticos SpA · DS 44 · DS 594 · Ley 16.744 · ISO 9001/14001/45001
           </p>
+          <a
+            href="https://informaticabj.app/contacto/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1 inline-flex min-h-9 items-center rounded text-xs font-medium text-blue-700 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          >
+            Soporte y desarrollo · informaticabj.app
+          </a>
         </div>
       </div>
 

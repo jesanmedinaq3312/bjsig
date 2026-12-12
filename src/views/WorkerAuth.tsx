@@ -277,6 +277,22 @@ export function WorkerAuthScreen({ tenantSlug = null }: { tenantSlug?: string | 
           <p className="text-slate-300/80 text-xs font-medium">
             Acceso personal a tus documentos, solicitudes y datos laborales
           </p>
+          <p className="mt-2 inline-flex items-center gap-2 text-[11px] text-slate-400">
+            <img
+              src="/brand/bj-servicios-informaticos.webp"
+              alt=""
+              className="h-7 w-7 rounded-full bg-white p-0.5 object-contain"
+            />
+            BJ Servicios Informáticos SpA
+          </p>
+          <a
+            href="https://informaticabj.app/contacto/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-flex min-h-9 items-center rounded text-xs font-semibold text-cyan-200 underline-offset-4 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+          >
+            Soporte y desarrollo · informaticabj.app
+          </a>
         </div>
 
         <div className="bg-white/10 backdrop-blur-2xl rounded-3xl shadow-2xl shadow-slate-950/60 border border-white/20 p-7 [box-shadow:inset_0_1px_0_0_rgba(255,255,255,0.15),0_25px_50px_-12px_rgba(0,0,0,0.5)]">

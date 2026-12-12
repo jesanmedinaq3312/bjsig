@@ -1043,12 +1043,27 @@ export function PublicDocument({ kind }: { kind: "privacy" | "terms" | "contact"
   return (
     <div className="public-site min-h-screen bg-slate-950 px-4 py-10 text-white sm:px-6 lg:px-8">
       <div className="mx-auto max-w-3xl">
-        <a
-          href="/"
-          className="inline-flex min-h-11 items-center rounded-md text-sm font-bold text-blue-300 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
-        >
-          ← Volver a BJSIGAPP
-        </a>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <a
+            href="/"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-bold text-blue-300 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+          >
+            <img
+              src="/brand/bj-servicios-informaticos.webp"
+              alt=""
+              className="h-8 w-8 rounded-full bg-white p-0.5 object-contain"
+            />
+            ← Volver a BJSIGAPP
+          </a>
+          <a
+            href="https://informaticabj.app/contacto/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center rounded-md text-sm font-semibold text-cyan-200 underline-offset-4 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+          >
+            Soporte y desarrollo
+          </a>
+        </div>
         <div className="mt-12 border-t border-white/15 pt-8 sm:mt-16 sm:pt-10">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-500/20 text-blue-300">
             <ShieldCheck aria-hidden="true" />

@@ -556,14 +556,27 @@ export function Layout({
         className="px-5 py-3 border-t border-white/10 text-[10px] text-slate-400"
         style={{ background: "rgba(0,0,0,0.2)" }}
       >
-        <div className="flex items-center gap-1.5 mb-1 text-slate-300 font-semibold">
+        <a
+          href="https://informaticabj.app/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mb-1 inline-flex min-h-9 items-center gap-1.5 rounded text-slate-300 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+        >
           <img
             src="/brand/bj-servicios-informaticos.webp"
             alt=""
             className="h-7 w-7 shrink-0 rounded-full bg-white p-0.5 object-contain"
           />
           <span>BJ Servicios Informáticos SpA</span>
-        </div>
+        </a>
+        <a
+          href="https://informaticabj.app/contacto/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mb-1 inline-flex min-h-9 items-center rounded text-slate-400 underline-offset-2 hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+        >
+          Soporte y desarrollo · informaticabj.app
+        </a>
         <p className="text-slate-500">DS 44 · DS 594 · ISO 9001/14001/45001</p>
       </div>
     </div>
@@ -605,16 +618,21 @@ export function Layout({
           </button>
         ))}
       </nav>
-      <div className="flex items-center gap-2 px-4 border-l border-white/10 shrink-0 text-[10px] text-slate-400">
+      <a
+        href="https://informaticabj.app/contacto/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Soporte y desarrollo por BJ Servicios Informáticos SpA"
+        title="Soporte y desarrollo por BJ Servicios Informáticos SpA"
+        className="flex items-center gap-2 px-4 border-l border-white/10 shrink-0 text-[10px] text-slate-400 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+      >
         <img
           src="/brand/bj-servicios-informaticos.webp"
           alt=""
           className="h-6 w-6 shrink-0 rounded-full bg-white p-0.5 object-contain"
         />
-        <span className="hidden 2xl:inline text-slate-300 font-semibold">
-          BJ Servicios Informáticos SpA
-        </span>
-      </div>
+        <span className="hidden 2xl:inline text-slate-300 font-semibold">Soporte y desarrollo</span>
+      </a>
     </div>
   );
 
