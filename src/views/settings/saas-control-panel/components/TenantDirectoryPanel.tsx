@@ -58,7 +58,7 @@ export function TenantDirectoryPanel({
         </div>
         <button
           type="button"
-          onClick={onCreateTenant}
+          onClick={() => onCreateTenant()}
           className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-bold text-white hover:bg-blue-700"
         >
           <Plus size={14} /> Nueva empresa

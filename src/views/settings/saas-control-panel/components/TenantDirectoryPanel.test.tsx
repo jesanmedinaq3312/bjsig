@@ -34,7 +34,7 @@ function setup(overrides: Partial<React.ComponentProps<typeof TenantDirectoryPan
     enteringTenantId: null,
     onCreateTenant: vi.fn(),
     onToggleTrash: vi.fn(),
-    onSelectTenant: vi.fn(),
+    onConfigureTenant: vi.fn(),
     onOpenOnboarding: vi.fn(),
     onOpenClone: vi.fn(),
     onEditTenant: vi.fn(),
@@ -47,8 +47,15 @@ function setup(overrides: Partial<React.ComponentProps<typeof TenantDirectoryPan
 }
 
 describe("TenantDirectoryPanel callback contract", () => {
+  it("forwards configuration using the tenant id", () => {
+    const current = tenant();
+    const onConfigureTenant = vi.fn();
+    setup({ tenants: [current], onConfigureTenant });
+    fireEvent.click(screen.getByRole("button", { name: "Configurar" }));
+    expect(onConfigureTenant).toHaveBeenCalledExactlyOnceWith(current.tenant_id);
+  });
+
   it.each([
-    ["Configurar", "onSelectTenant"],
     ["Bienvenida", "onOpenOnboarding"],
     ["Clonar", "onOpenClone"],
     ["Editar", "onEditTenant"],
