@@ -19,9 +19,18 @@ export function PublicFooter() {
           <p className="mt-3 max-w-xs text-sm leading-6 text-white/60">
             Plataforma SaaS multiempresa para gestionar recursos humanos y operación.
           </p>
-          <p className="mt-5 text-xs text-white/45">
-            Desarrollado por BJ Soluciones Informáticas SpA
-          </p>
+          <div className="mt-5 flex items-center gap-3 text-xs text-white/60">
+            <img
+              src="/brand/bj-servicios-informaticos.webp"
+              alt=""
+              className="h-10 w-10 shrink-0 rounded-full bg-white p-0.5 object-contain"
+            />
+            <span>
+              Desarrollado por
+              <br />
+              BJ Servicios Informáticos SpA
+            </span>
+          </div>
         </div>
 
         <div>

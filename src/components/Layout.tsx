@@ -8,7 +8,6 @@ import {
   GraduationCap,
   BarChart3,
   ShieldCheck,
-  HardHat,
   Menu,
   X,
   CalendarDays,
@@ -558,7 +557,11 @@ export function Layout({
         style={{ background: "rgba(0,0,0,0.2)" }}
       >
         <div className="flex items-center gap-1.5 mb-1 text-slate-300 font-semibold">
-          <HardHat size={12} className="text-blue-400 shrink-0" />
+          <img
+            src="/brand/bj-servicios-informaticos.webp"
+            alt=""
+            className="h-7 w-7 shrink-0 rounded-full bg-white p-0.5 object-contain"
+          />
           <span>BJ Servicios Informáticos SpA</span>
         </div>
         <p className="text-slate-500">DS 44 · DS 594 · ISO 9001/14001/45001</p>
@@ -603,8 +606,14 @@ export function Layout({
         ))}
       </nav>
       <div className="flex items-center gap-2 px-4 border-l border-white/10 shrink-0 text-[10px] text-slate-400">
-        <HardHat size={12} className="text-blue-400 shrink-0" />
-        <span className="hidden 2xl:inline text-slate-300 font-semibold">BJ SpA</span>
+        <img
+          src="/brand/bj-servicios-informaticos.webp"
+          alt=""
+          className="h-6 w-6 shrink-0 rounded-full bg-white p-0.5 object-contain"
+        />
+        <span className="hidden 2xl:inline text-slate-300 font-semibold">
+          BJ Servicios Informáticos SpA
+        </span>
       </div>
     </div>
   );

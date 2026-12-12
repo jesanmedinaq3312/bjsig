@@ -323,7 +323,14 @@ export function AuthScreen({ tenantSlug = null }: { tenantSlug?: string | null }
           <p className="mt-2 text-[11px] text-cyan-200/80">
             Portal operativo: ingresa con el correo habilitado por tu empresa.
           </p>
-          <p className="text-slate-500 text-[11px] mt-0.5">BJ Servicios Informáticos SpA</p>
+          <p className="mt-2 inline-flex items-center gap-2 text-[11px] text-slate-400">
+            <img
+              src="/brand/bj-servicios-informaticos.webp"
+              alt=""
+              className="h-7 w-7 rounded-full bg-white p-0.5 object-contain"
+            />
+            BJ Servicios Informáticos SpA
+          </p>
         </div>
 
         {/* Tarjeta de Login */}
