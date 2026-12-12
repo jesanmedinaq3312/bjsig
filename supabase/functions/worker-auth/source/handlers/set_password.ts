@@ -5,9 +5,11 @@ import {
   clientInfo,
   findAuthUserByEmail,
   getPasswordExpiryHours,
+  isValidEmail,
   jsonResponse,
   logAction,
   meetsWorkerPasswordPolicy,
+  normalizeEmail,
   recordLoginAttempt,
   WORKER_PASSWORD_POLICY_MESSAGE,
   workerLoginRateLimitKey,
@@ -39,11 +41,11 @@ export async function handleSetInitialPassword(
   anonKey: string,
   createAuthClient: TemporaryPasswordAuthClientFactory = createTemporaryPasswordAuthClient,
 ): Promise<Response> {
-  const email = typeof body?.email === "string" ? body.email.toLowerCase().trim() : "";
+  const email = normalizeEmail(body?.email);
   const currentPassword = typeof body?.current_password === "string" ? body.current_password : "";
   const newPassword = typeof body?.new_password === "string" ? body.new_password : "";
 
-  if (!email || !currentPassword || !newPassword) {
+  if (!isValidEmail(email) || !currentPassword || !newPassword) {
     return jsonResponse(
       corsHeaders,
       {
@@ -86,7 +88,7 @@ export async function handleSetInitialPassword(
   const { data: allowed, error: allowError } = await svc
     .from("allowed_emails")
     .select("role, active, must_change_password, tenant_id")
-    .ilike("email", email)
+    .eq("email", email)
     .maybeSingle();
   if (allowError) throw allowError;
 
@@ -124,7 +126,7 @@ export async function handleSetInitialPassword(
   const { error: allowedUpdateError } = await svc
     .from("allowed_emails")
     .update({ must_change_password: false, password_set_at: new Date().toISOString() })
-    .ilike("email", email)
+    .eq("email", email)
     .eq("tenant_id", allowed.tenant_id);
   if (allowedUpdateError) throw allowedUpdateError;
 

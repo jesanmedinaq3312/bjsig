@@ -1,10 +1,14 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { checkAndRecordEdgeRateLimit } from "../../../_shared/rate-limit.ts";
 import {
   adminLoginRateLimitKey,
   checkRateLimit,
   clientInfo,
+  isValidEmail,
+  LOGIN_FAILURE_IP_MAX_ATTEMPTS,
   jsonResponse,
   logAction,
+  normalizeEmail,
   RATE_LIMIT_WINDOW_MIN,
   recordLoginAttempt,
   workerLoginRateLimitKey,
@@ -16,13 +20,35 @@ export async function handleRecordLoginFailure(
   body: Record<string, unknown>,
   corsHeaders: Record<string, string>,
 ): Promise<Response> {
-  const email = typeof body?.email === "string" ? body.email.toLowerCase().trim() : "";
-  if (!email || email.length > 254 || !/^[^\s@%_]+@[^\s@%_]+\.[^\s@%_]+$/.test(email)) {
+  const email = normalizeEmail(body?.email);
+  if (!isValidEmail(email)) {
     return jsonResponse(corsHeaders, { error: "Correo inválido." }, 400);
   }
 
   const surface = body?.surface === "admin" ? "admin" : "worker";
   const { ip } = clientInfo(req);
+  const ipLimit = await checkAndRecordEdgeRateLimit(
+    svc,
+    `login-failure:${ip ?? "unknown"}`,
+    LOGIN_FAILURE_IP_MAX_ATTEMPTS,
+    RATE_LIMIT_WINDOW_MIN * 60,
+  );
+  if (ipLimit === "unavailable") {
+    return jsonResponse(
+      corsHeaders,
+      { error: "El servicio de verificación no está disponible." },
+      503,
+    );
+  }
+  if (ipLimit === "limited") {
+    return jsonResponse(
+      corsHeaders,
+      {
+        error: `Demasiados intentos fallidos. Intenta nuevamente en ${RATE_LIMIT_WINDOW_MIN} minutos.`,
+      },
+      429,
+    );
+  }
   const rateLimitKey =
     surface === "admin" ? adminLoginRateLimitKey(email, ip) : workerLoginRateLimitKey(email, ip);
   if (!(await checkRateLimit(svc, rateLimitKey))) {
@@ -39,7 +65,7 @@ export async function handleRecordLoginFailure(
   const { data: allowedAccount } = await svc
     .from("allowed_emails")
     .select("role,tenant_id")
-    .ilike("email", email)
+    .eq("email", email)
     .maybeSingle();
   await logAction(svc, req, {
     email,

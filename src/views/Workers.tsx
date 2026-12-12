@@ -197,14 +197,16 @@ export function WorkersView({
                   "Cuenta de portal creada",
                   tempPw
                     ? `Contraseña temporal generada. Entrégala al trabajador.`
-                    : `Ingresa con RUT ${formatRut(normalizedForm.rut)} y correo ${newEmail}.`,
+                    : "La cuenta quedó vinculada; no se estableció una contraseña nueva.",
                 );
-                setCredentialModal({
-                  name: normalizedForm.full_name,
-                  rut: formatRut(normalizedForm.rut),
-                  email: newEmail,
-                  password: tempPw,
-                });
+                if (tempPw) {
+                  setCredentialModal({
+                    name: normalizedForm.full_name,
+                    rut: formatRut(normalizedForm.rut),
+                    email: newEmail,
+                    password: tempPw,
+                  });
+                }
               }
             } catch {
               toast.warning(
@@ -312,14 +314,16 @@ export function WorkersView({
                   "Cuenta de portal creada",
                   tempPw
                     ? `Contraseña temporal generada. Entrégala al trabajador.`
-                    : `Ingresa con RUT ${formatRut(normalizedRut)} y correo ${normalizedForm.email}.`,
+                    : "La cuenta quedó vinculada; no se estableció una contraseña nueva.",
                 );
-                setCredentialModal({
-                  name: normalizedForm.full_name,
-                  rut: formatRut(normalizedRut),
-                  email: normalizedForm.email,
-                  password: tempPw,
-                });
+                if (tempPw) {
+                  setCredentialModal({
+                    name: normalizedForm.full_name,
+                    rut: formatRut(normalizedRut),
+                    email: normalizedForm.email,
+                    password: tempPw,
+                  });
+                }
               }
             } catch {
               toast.warning(

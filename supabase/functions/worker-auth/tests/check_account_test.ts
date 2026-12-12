@@ -26,6 +26,7 @@ function equal(actual: unknown, expected: unknown, message: string): void {
 function makeHarness(
   options: {
     rateAllowed?: boolean;
+    globalIpAllowed?: boolean;
     workerRut?: string;
     mustChangePassword?: boolean;
   } = {},
@@ -47,18 +48,13 @@ function makeHarness(
       return {
         select() {
           return {
-            ilike(_col: string, value: string) {
-              if (table === "allowed_emails") state.queriedEmails.push(value);
+            eq(col: string, value: string) {
+              if (table === "allowed_emails" && col === "email") state.queriedEmails.push(value);
               return {
                 maybeSingle: async () => ({
-                  data: { ...state.allowed },
+                  data: table === "allowed_emails" ? { ...state.allowed } : { value: 72 },
                   error: null,
                 }),
-              };
-            },
-            eq() {
-              return {
-                maybeSingle: async () => ({ data: { value: 72 }, error: null }),
               };
             },
           };
@@ -72,7 +68,12 @@ function makeHarness(
     },
     rpc(name: string) {
       return Promise.resolve({
-        data: name === "check_login_rate_limit" ? (options.rateAllowed ?? true) : null,
+        data:
+          name === "check_login_rate_limit"
+            ? (options.rateAllowed ?? true)
+            : name === "check_edge_rate_limit"
+              ? (options.globalIpAllowed ?? true)
+              : null,
         error: null,
       });
     },
@@ -237,6 +238,18 @@ Deno.test("record_login_failure rejects when the shared rate limit is exhausted"
   equal(harness.state.attempts.length, 0, "blocked attempt must not add another row");
   equal(harness.state.auditRows.length, 0, "rate-limited requests must not flood activity_logs");
 });
+
+Deno.test(
+  "record_login_failure enforces the global IP bucket before account-specific logging",
+  async () => {
+    const harness = makeHarness({ globalIpAllowed: false });
+    const response = await handleRecordLoginFailure(harness.svc, request(), { email: EMAIL }, {});
+
+    equal(response.status, 429, "global IP limit status");
+    equal(harness.state.attempts.length, 0, "global limit blocks attempt persistence");
+    equal(harness.state.auditRows.length, 0, "global limit blocks tenant audit writes");
+  },
+);
 
 Deno.test(
   "check_account rejects expired temporary password using authenticated user created_at",
