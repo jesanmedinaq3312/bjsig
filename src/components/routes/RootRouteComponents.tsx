@@ -76,6 +76,14 @@ export function RootShell({ children }: { children: ReactNode }) {
     <html lang="es">
       <head>
         <HeadContent />
+        <meta
+          name="google-site-verification"
+          content="b3FnuOiK4sp5p0WsgsjQioVah6sf5XbCfxIub4GBKfw"
+        />
+        <meta
+          name="google-site-verification"
+          content="W5Kew6BWf21zkUadNm8_iVH0fMc53AWQnkfiyFSo5m4"
+        />
       </head>
       <body>
         {children}
