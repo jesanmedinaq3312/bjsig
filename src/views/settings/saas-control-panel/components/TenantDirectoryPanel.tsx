@@ -9,9 +9,9 @@ import {
   RotateCcw,
   Trash2,
 } from "lucide-react";
-import type { TenantBranding, TenantOverview } from "../types";
-import { statusTone, tenantLifecycleLabel, tenantLifecycleTone } from "../lib/formatters";
 import { TenantAvatar } from "./IdentityAvatars";
+import type { TenantBranding, TenantOverview } from "../types";
+import { tenantLifecycleLabel, tenantLifecycleTone, statusTone } from "../lib/formatters";
 
 interface TenantDirectoryPanelProps {
   tenants: TenantOverview[];
@@ -19,17 +19,17 @@ interface TenantDirectoryPanelProps {
   showTrash: boolean;
   busy: boolean;
   enteringTenantId: string | null;
-  onCreateTenant: () => void | Promise<void>;
-  onToggleTrash: (show: boolean) => void;
-  onSelectTenant: (tenant: TenantOverview) => void;
-  onOpenOnboarding: (tenant: TenantOverview) => void | Promise<void>;
+  onCreateTenant: () => void;
+  onConfigureTenant: (tenantId: string) => void;
+  onOpenOnboarding: (tenant: TenantOverview) => void;
   onOpenClone: (tenant: TenantOverview) => void;
-  onEditTenant: (tenant: TenantOverview) => void | Promise<void>;
+  onEditTenant: (tenant: TenantOverview) => void;
   onSetTenantLifecycle: (
     tenant: TenantOverview,
     nextStatus: "activa" | "suspendida" | "cortada",
-  ) => void | Promise<void>;
-  onEnterCompany: (tenant: TenantOverview) => void | Promise<void>;
+  ) => void;
+  onEnterCompany: (tenant: TenantOverview) => void;
+  onToggleTrash: (showTrash: boolean) => void;
 }
 
 export function TenantDirectoryPanel({
@@ -39,13 +39,13 @@ export function TenantDirectoryPanel({
   busy,
   enteringTenantId,
   onCreateTenant,
-  onToggleTrash,
-  onSelectTenant,
+  onConfigureTenant,
   onOpenOnboarding,
   onOpenClone,
   onEditTenant,
   onSetTenantLifecycle,
   onEnterCompany,
+  onToggleTrash,
 }: TenantDirectoryPanelProps) {
   return (
     <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
@@ -58,7 +58,7 @@ export function TenantDirectoryPanel({
         </div>
         <button
           type="button"
-          onClick={() => void onCreateTenant()}
+          onClick={onCreateTenant}
           className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-bold text-white hover:bg-blue-700"
         >
           <Plus size={14} /> Nueva empresa
@@ -70,7 +70,7 @@ export function TenantDirectoryPanel({
           onClick={() => onToggleTrash(false)}
           className={`rounded-lg px-3 py-1.5 text-[11px] font-bold ${!showTrash ? "bg-blue-50 text-blue-700" : "text-slate-500 hover:bg-slate-50"}`}
         >
-          Empresas ({tenants.filter((t) => t.tenant_status !== "cortada").length})
+          Empresas ({tenants.filter((tenant) => tenant.tenant_status !== "cortada").length})
         </button>
         <button
           type="button"
@@ -78,15 +78,15 @@ export function TenantDirectoryPanel({
           className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-bold ${showTrash ? "bg-blue-50 text-blue-700" : "text-slate-500 hover:bg-slate-50"}`}
         >
           <Trash2 size={13} /> Papelera (
-          {tenants.filter((t) => t.tenant_status === "cortada").length})
+          {tenants.filter((tenant) => tenant.tenant_status === "cortada").length})
         </button>
       </div>
       <div className="divide-y divide-slate-100">
-        {showTrash && !tenants.some((t) => t.tenant_status === "cortada") && (
+        {showTrash && !tenants.some((tenant) => tenant.tenant_status === "cortada") && (
           <p className="px-5 py-8 text-center text-xs text-slate-500">La papelera está vacía.</p>
         )}
         {tenants
-          .filter((t) => (t.tenant_status === "cortada") === showTrash)
+          .filter((tenant) => (tenant.tenant_status === "cortada") === showTrash)
           .map((tenant) => (
             <div
               key={tenant.tenant_id}
@@ -114,13 +114,13 @@ export function TenantDirectoryPanel({
                 {tenantLifecycleLabel(tenant.tenant_status)}
               </span>
               <button
-                onClick={() => onSelectTenant(tenant)}
+                onClick={() => onConfigureTenant(tenant.tenant_id)}
                 className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-bold text-slate-600 hover:bg-slate-50"
               >
                 Configurar
               </button>
               <button
-                onClick={() => void onOpenOnboarding(tenant)}
+                onClick={() => onOpenOnboarding(tenant)}
                 disabled={busy}
                 className="inline-flex items-center gap-1 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1.5 text-[11px] font-bold text-violet-700 hover:bg-violet-100 disabled:opacity-50"
               >
@@ -135,39 +135,34 @@ export function TenantDirectoryPanel({
                 <Copy size={13} /> Clonar
               </button>
               <button
-                onClick={() => void onEditTenant(tenant)}
+                onClick={() => onEditTenant(tenant)}
                 disabled={busy}
                 className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
               >
                 <Edit3 size={13} /> Editar
               </button>
               {!showTrash && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void onSetTenantLifecycle(
-                        tenant,
-                        tenant.tenant_active ? "suspendida" : "activa",
-                      )
-                    }
-                    disabled={busy}
-                    title={
-                      tenant.tenant_active
-                        ? "Suspender sistema por impago o pausa manual"
-                        : "Reactivar sistema y accesos de la empresa"
-                    }
-                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold disabled:opacity-50 ${tenant.tenant_active ? "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100" : "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"}`}
-                  >
-                    {tenant.tenant_active ? <PauseCircle size={13} /> : <RotateCcw size={13} />}
-                    {tenant.tenant_active ? "Pausar sistema" : "Reactivar sistema"}
-                  </button>
-                </>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onSetTenantLifecycle(tenant, tenant.tenant_active ? "suspendida" : "activa")
+                  }
+                  disabled={busy}
+                  title={
+                    tenant.tenant_active
+                      ? "Suspender sistema por impago o pausa manual"
+                      : "Reactivar sistema y accesos de la empresa"
+                  }
+                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold disabled:opacity-50 ${tenant.tenant_active ? "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100" : "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"}`}
+                >
+                  {tenant.tenant_active ? <PauseCircle size={13} /> : <RotateCcw size={13} />}
+                  {tenant.tenant_active ? "Pausar sistema" : "Reactivar sistema"}
+                </button>
               )}
               {tenant.tenant_status === "cortada" ? (
                 <button
                   type="button"
-                  onClick={() => void onSetTenantLifecycle(tenant, "activa")}
+                  onClick={() => onSetTenantLifecycle(tenant, "activa")}
                   disabled={busy}
                   className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
                 >
@@ -176,7 +171,7 @@ export function TenantDirectoryPanel({
               ) : (
                 <button
                   type="button"
-                  onClick={() => void onSetTenantLifecycle(tenant, "cortada")}
+                  onClick={() => onSetTenantLifecycle(tenant, "cortada")}
                   disabled={busy}
                   title="Mover a la papelera sin borrar datos"
                   className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-[11px] font-bold text-red-700 hover:bg-red-100 disabled:opacity-50"
@@ -185,7 +180,7 @@ export function TenantDirectoryPanel({
                 </button>
               )}
               <button
-                onClick={() => void onEnterCompany(tenant)}
+                onClick={() => onEnterCompany(tenant)}
                 disabled={busy || !tenant.tenant_active}
                 className="inline-flex min-w-[92px] items-center justify-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-blue-700 disabled:opacity-50"
               >
